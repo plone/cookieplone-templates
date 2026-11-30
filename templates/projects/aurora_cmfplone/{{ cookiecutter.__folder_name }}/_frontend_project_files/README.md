@@ -25,8 +25,9 @@ corepack enable
 
 ## Aurora version
 
-The Aurora version is the version of `@plone/aurora` in the `dependencies` of `package.json`.
-To upgrade Aurora, change it, and the versions of the pnpm catalog in `pnpm-workspace.yaml` that the release notes mention, then run `make install`.
+The Aurora version is the version of `@plone/aurora` in the `configDependencies` of `pnpm-workspace.yaml`.
+It brings the pnpm catalog of that release, which `.pnpmfile.cjs` loads: the versions of the `@plone/*` packages, React, React Router and the tools that go with it.
+To upgrade Aurora, run `pnpm add --config @plone/aurora@<version>`, then `make install`.
 
 
 ## Make convenience commands

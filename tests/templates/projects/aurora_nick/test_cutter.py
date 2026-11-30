@@ -187,7 +187,9 @@ def test_aurora_frontend_configuration(cutter_result):
     """Generate Aurora from the Aurora add-on scaffold without its standalone CI."""
     project_path = cutter_result.project_path
     package_json = (project_path / "frontend/package.json").read_text()
-    assert '"@plone/aurora": "1.0.0-alpha.5"' in package_json
+    assert '"@plone/aurora": "catalog:"' in package_json
+    workspace = (project_path / "frontend/pnpm-workspace.yaml").read_text()
+    assert "'@plone/aurora': 1.0.0-alpha.5" in workspace
     assert '"dev": "react-router dev"' in package_json
     assert (project_path / "frontend/registry.config.ts").is_file()
     server_config = (
@@ -200,14 +202,15 @@ def test_aurora_frontend_configuration(cutter_result):
 
 
 def test_aurora_frontend_uses_pnpm_catalog(cutter_result):
-    """Generate Aurora with its pnpm version and catalog."""
+    """Generate Aurora with its pnpm version, and the catalog of @plone/aurora."""
     frontend = cutter_result.project_path / "frontend"
     package = json.loads((frontend / "package.json").read_text())
     workspace = yaml.safe_load((frontend / "pnpm-workspace.yaml").read_text())
 
     assert package["packageManager"] == "pnpm@12.14.0"
     assert "pnpm" not in package
-    assert workspace["catalog"]["react-router"] == "8.5.0"
+    assert workspace["configDependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
+    assert (frontend / ".pnpmfile.cjs").is_file()
     assert workspace["overrides"]["jotai"] == "^2.12.5"
     assert workspace["allowBuilds"]["@tailwindcss/oxide"] is True
     assert "cypress" not in workspace["allowBuilds"]

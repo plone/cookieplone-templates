@@ -17,8 +17,8 @@ PROJECT_NAME := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.name')
 STACK_NAME={{ cookiecutter.__devops_stack_name }}
 
 {%- if cookiecutter.feature_headless %}
-# The version of @plone/aurora that the frontend app depends on
-AURORA_VERSION := $(shell jq -r '.dependencies["@plone/aurora"]' $(CURRENT_DIR)/frontend/package.json)
+# The version of @plone/aurora in the configDependencies of the frontend app
+AURORA_VERSION := $(shell sed -nE "s/^ *'?@plone\/aurora'?: *'?([^'+ ]+).*/\1/p" $(CURRENT_DIR)/frontend/pnpm-workspace.yaml | head -1)
 {%- endif %}
 PLONE_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.base_package_version')
 

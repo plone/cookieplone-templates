@@ -40,6 +40,7 @@ ROOT_FILES = [
     ".stylelintrc",
     "Makefile",
     "package.json",
+    ".pnpmfile.cjs",
     "pnpm-workspace.yaml",
     "public/favicon.ico",
     "README.md",
@@ -52,7 +53,6 @@ ROOT_FILES = [
 
 # The files of the core checkout, which the thin app doesn't need.
 NOT_GENERATED = [
-    ".pnpmfile.cjs",
     "mrs.developer.json",
 ]
 
@@ -165,7 +165,7 @@ def test_content(cutter_result, file_path: str, text: str, expected: bool):
 
 
 def test_pnpm_configuration(cutter_result):
-    """Use Aurora's pnpm version, and a catalog instead of the core checkout."""
+    """Use Aurora's pnpm version, and its catalog instead of the core checkout."""
     project_path = cutter_result.project_path
     package = json.loads((project_path / "package.json").read_text())
     workspace = yaml.safe_load((project_path / "pnpm-workspace.yaml").read_text())
@@ -173,8 +173,10 @@ def test_pnpm_configuration(cutter_result):
     assert package["packageManager"] == "pnpm@12.14.0"
     assert "pnpm" not in package
     assert workspace["packages"] == ["packages/*", "packages/**/packages/*"]
-    assert workspace["catalog"]["react-router"] == "8.5.0"
-    assert workspace["catalog"]["@react-router/dev"] == "8.5.0"
+    assert workspace["configDependencies"] == {"@plone/aurora": "1.0.0-alpha.5"}
+    assert "catalog" not in workspace
+    pnpmfile = (project_path / ".pnpmfile.cjs").read_text()
+    assert "./node_modules/.pnpm-config/@plone/aurora/pnpmfile.cjs" in pnpmfile
     assert workspace["overrides"] == {
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
@@ -220,9 +222,11 @@ def test_thin_app(cutter_result):
 
 
 def test_aurora_version(cutter_result):
-    """Depend on the resolved npm version of @plone/aurora."""
+    """Take @plone/aurora, at the resolved npm version, from its own catalog."""
     project_path = cutter_result.project_path
     package = json.loads((project_path / "package.json").read_text())
 
     assert cutter_result.context["aurora_version"] == "1.0.0-alpha.5"
-    assert package["dependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
+    workspace = yaml.safe_load((project_path / "pnpm-workspace.yaml").read_text())
+    assert workspace["configDependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
+    assert package["dependencies"]["@plone/aurora"] == "catalog:"

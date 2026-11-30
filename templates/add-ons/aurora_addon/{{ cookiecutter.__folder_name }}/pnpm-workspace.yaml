@@ -4,41 +4,16 @@ packages:
   # Support for external packages in another repos
   - 'packages/**/packages/*'
 
-# The versions that the app and the add-ons share. Keep `react-router` and
-# `@react-router/dev` at the version that `@plone/aurora` uses.
-# See https://pnpm.io/catalogs
-catalog:
-  '@axe-core/playwright': ^4.12.1
-  '@playwright/test': ^1.60.0
-  '@plone/icons': ^1.0.0-alpha.3
-  '@plone/registry': ^4.0.0-alpha.9
-  '@plone/scripts': ^4.0.0
-  '@plone/types': ^3.0.0-alpha.11
-  '@react-router/dev': 8.5.0
-  '@types/node': ^24.0.0
-  '@types/react': ^19.2.0
-  '@types/react-dom': ^19.2.0
-  axe-core: ^4.11.0
-  eslint: ^9.20.1
-  eslint-config-prettier: ^10.1.1
-  eslint-plugin-jsx-a11y: ^6.10.2
-  eslint-plugin-react: ^7.37.4
-  eslint-plugin-react-hooks: ^5.0.1
-  globals: ^16.0.0
-  i18next: ^26.3.6
-  playwright: ^1.60.0
-  prettier: ^3.9.6
-  react: ^19.2.7
-  react-dom: ^19.2.7
-  react-router: 8.5.0
-  release-it: {{ versions.frontend_release_it }}
-  stylelint: ^16.14.1
-  stylelint-config-idiomatic-order: 10.0.0
-  stylelint-prettier: 5.0.3
-  typescript: ^5.9.2
-  typescript-eslint: ^8.41.0
-  vite: ^8.0.8
-  vitest: ^4.1.0
+# Plone Aurora, and its pnpm catalog, which `.pnpmfile.cjs` loads: the
+# versions of the `@plone/*` packages, React, React Router and the tools that
+# go with this release. The packages use them with `catalog:`. To upgrade:
+#
+#   pnpm add --config @plone/aurora@<version>
+#
+# Add a `catalog` here to add versions, or to change one of Plone Aurora's.
+# See https://pnpm.io/config-dependencies and https://pnpm.io/catalogs
+configDependencies:
+  '@plone/aurora': {{ cookiecutter.aurora_version }}
 
 # The same overrides as Plone Aurora: one copy of React and Jotai.
 overrides:

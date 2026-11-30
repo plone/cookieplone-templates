@@ -29,7 +29,7 @@
     "test:acceptance:ui": "playwright test --ui"
   },
   "dependencies": {
-    "@plone/aurora": "{{ cookiecutter.aurora_version }}",
+    "@plone/aurora": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "catalog:"

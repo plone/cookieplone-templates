@@ -22,7 +22,7 @@ YELLOW=`tput setaf 3`
 REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
 
 # The version of @plone/aurora that the app depends on
-AURORA_VERSION := $(shell jq -r '.dependencies["@plone/aurora"]' $(CURRENT_DIR)/package.json)
+AURORA_VERSION := $(shell sed -nE "s/^ *'?@plone\/aurora'?: *'?([^'+ ]+).*/\1/p" $(CURRENT_DIR)/pnpm-workspace.yaml | head -1)
 PLONE_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.base_package_version')
 
 DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}

@@ -38,7 +38,9 @@ Visit http://localhost:3000/ in a browser, login, and check the awesome new feat
 
 This repository is a Plone Aurora app that installs the add-on from `packages/{{ cookiecutter.frontend_addon_name }}`.
 It's a standard React Router app: `app/`, `react-router.config.ts` and `vite.config.ts` come with `@plone/aurora`, from npm.
-The add-on and the app share their dependency versions through the pnpm catalog in `pnpm-workspace.yaml`.
+The add-on and the app take their dependency versions from the pnpm catalog of `@plone/aurora`, with `catalog:`.
+The version of `@plone/aurora` is in the `configDependencies` of `pnpm-workspace.yaml`, and `.pnpmfile.cjs` loads its catalog.
+To upgrade Plone Aurora, run `pnpm add --config @plone/aurora@<version>`, then `make install`.
 
 
 ### Pre-requisites

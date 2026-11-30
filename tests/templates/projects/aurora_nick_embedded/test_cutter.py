@@ -141,7 +141,8 @@ def test_json_schema(
             True,
         ),
         (".github/workflows/changelog.yml", "pipx", False),
-        ("package.json", '"@plone/aurora": "1.0.0-alpha.5"', True),
+        ("package.json", '"@plone/aurora": "catalog:"', True),
+        ("pnpm-workspace.yaml", "'@plone/aurora': 1.0.0-alpha.5", True),
         ("package.json", '"mrs-developer"', True),
         ("package.json", '"@robgietema/nick": "workspace:*"', True),
         ("package.json", '"seven": "workspace:*"', False),
@@ -167,11 +168,13 @@ def test_content(cutter_result, file_path: str, text: str, expected: bool):
 
 
 def test_aurora_version(cutter_result):
-    """Depend on the resolved npm version of @plone/aurora, and check out Nick."""
+    """Take @plone/aurora from its own catalog, and check out Nick."""
     project_path = cutter_result.project_path
     package = json.loads((project_path / "package.json").read_text())
     mrs = json.loads((project_path / "mrs.developer.json").read_text())
 
     assert cutter_result.context["aurora_version"] == "1.0.0-alpha.5"
-    assert package["dependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
+    assert package["dependencies"]["@plone/aurora"] == "catalog:"
+    workspace = (project_path / "pnpm-workspace.yaml").read_text()
+    assert "'@plone/aurora': 1.0.0-alpha.5" in workspace
     assert list(mrs) == ["nick"]

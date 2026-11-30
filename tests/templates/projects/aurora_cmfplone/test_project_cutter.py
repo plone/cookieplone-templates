@@ -4,6 +4,10 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
+
+# Reads the version of @plone/aurora from the configDependencies.
+AURORA_VERSION = "sed -nE \"s/^ *'?@plone\\/aurora'?: *'?([^'+ ]+).*/\\1/p\""
 
 
 def build_files_list(root_dir: Path) -> list[Path]:
@@ -87,7 +91,9 @@ def test_aurora_frontend_configuration(cutter_result):
     project = cutter_result.project_path
     package = json.loads((project / "frontend/package.json").read_text())
     repository = (project / "repository.toml").read_text()
-    assert package["dependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
+    workspace = yaml.safe_load((project / "frontend/pnpm-workspace.yaml").read_text())
+    assert package["dependencies"]["@plone/aurora"] == "catalog:"
+    assert workspace["configDependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
     assert package["packageManager"] == "pnpm@12.14.0"
     assert "[frontend.package]" not in repository
     assert "@plone/volto" not in repository
@@ -96,7 +102,7 @@ def test_aurora_frontend_configuration(cutter_result):
     assert "mrs-developer" not in makefile
     assert "build-deps" not in makefile
     assert not (project / "frontend/mrs.developer.json").exists()
-    assert not (project / "frontend/.pnpmfile.cjs").exists()
+    assert (project / "frontend/.pnpmfile.cjs").exists()
     assert "volto_version" not in makefile
     assert ".frontend." not in makefile
     assert not (project / "frontend/volto.config.js").exists()
@@ -131,7 +137,7 @@ def test_aurora_frontend_project_files(cutter_result):
     frontend = project / "frontend"
     assert not (project / "_frontend_project_files").exists()
     makefile = (frontend / "Makefile").read_text()
-    version = """jq -r '.dependencies["@plone/aurora"]' $(CURRENT_DIR)/package.json"""
+    version = AURORA_VERSION + " $(CURRENT_DIR)/pnpm-workspace.yaml | head -1"
     assert f"AURORA_VERSION := $(shell {version})" in makefile
     assert "PLONE_VERSION=6" not in makefile
     assert ".backend.base_package_version" in makefile
@@ -147,8 +153,10 @@ def test_aurora_frontend_project_files(cutter_result):
     assert "Volto" not in readme
 
     package = json.loads((frontend / "package.json").read_text())
+    workspace = yaml.safe_load((frontend / "pnpm-workspace.yaml").read_text())
     assert cutter_result.context["aurora_version"] == "1.0.0-alpha.5"
-    assert package["dependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
+    assert package["dependencies"]["@plone/aurora"] == "catalog:"
+    assert workspace["configDependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
 
 
 def test_python_backend_and_aurora_ci(cutter_result):
@@ -161,11 +169,11 @@ def test_python_backend_and_aurora_ci(cutter_result):
     assert "backend-pytest.yml" in backend
     assert 'name: "Frontend: Lint, test, and build"' in frontend
     assert "@plone/aurora" not in backend
-    # The Aurora version is the version of @plone/aurora in the frontend app
-    version = """jq -r '.dependencies["@plone/aurora"]'"""
-    package_file = "frontend/package.json"
-    assert f"aurora-version=$({version} {package_file})" in config
-    aurora_version = f"$(shell {version} $(CURRENT_DIR)/{package_file})"
+    # The Aurora version is the one in the configDependencies of the frontend app
+    version = AURORA_VERSION
+    workspace_file = "frontend/pnpm-workspace.yaml"
+    assert f"aurora-version=$({version} {workspace_file} | head -1)" in config
+    aurora_version = f"$(shell {version} $(CURRENT_DIR)/{workspace_file} | head -1)"
     assert f"AURORA_VERSION := {aurora_version}" in makefile
     assert "mrs.developer.json" not in config
     assert "--build-arg AURORA_VERSION" not in makefile
