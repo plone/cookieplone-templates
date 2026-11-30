@@ -15,6 +15,12 @@ packages:
 configDependencies:
   '@plone/aurora': {{ cookiecutter.aurora_version }}
 
+# pnpm waits a day before it installs a new release (`minimumReleaseAge`).
+# Install a Plone Aurora release, and the `@plone/*` packages that go with it,
+# as soon as it's out.
+minimumReleaseAgeExclude:
+  - '@plone/*'
+
 # The same overrides as Plone Aurora: one copy of React and Jotai.
 overrides:
   react: ^19.2.7

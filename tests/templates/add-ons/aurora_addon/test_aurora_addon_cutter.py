@@ -175,6 +175,7 @@ def test_pnpm_configuration(cutter_result):
     assert workspace["packages"] == ["packages/*", "packages/**/packages/*"]
     assert workspace["configDependencies"] == {"@plone/aurora": "1.0.0-alpha.5"}
     assert "catalog" not in workspace
+    assert workspace["minimumReleaseAgeExclude"] == ["@plone/*"]
     pnpmfile = (project_path / ".pnpmfile.cjs").read_text()
     assert "./node_modules/.pnpm-config/@plone/aurora/pnpmfile.cjs" in pnpmfile
     assert workspace["overrides"] == {

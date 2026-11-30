@@ -152,4 +152,4 @@ ci-acceptance-test: ## Run the acceptance tests in headless mode for CI
 ## Container images
 .PHONY: build-image
 build-image:  ## Build Docker Image
-	@DOCKER_BUILDKIT=1 docker build . -t $(IMAGE_NAME):$(IMAGE_TAG) -f Dockerfile
+	@DOCKER_BUILDKIT=1 docker build . -t $(IMAGE_NAME):$(IMAGE_TAG) -f Dockerfile --build-arg AURORA_VERSION=$(AURORA_VERSION)

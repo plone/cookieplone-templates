@@ -1,33 +1,30 @@
 # syntax=docker/dockerfile:1
-ARG NODE_VERSION=24
+# The version of `@plone/aurora` in the `configDependencies` of
+# `pnpm-workspace.yaml`. `make build-image` and the CI pass it.
+ARG AURORA_VERSION={{ cookiecutter.aurora_version }}
+FROM plone/aurora-builder:${AURORA_VERSION} AS builder
 
-FROM node:${NODE_VERSION}-slim AS builder
-WORKDIR /app
-ENV CI=true
-RUN npm install --global corepack@latest && corepack enable
-
-# The app and its add-ons in `packages/`, without what `.dockerignore` lists.
-COPY --chown=node . .
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
+# The app and its add-ons in `packages/`, without what `.dockerignore` lists,
+# over the project of the builder image. The builder's pnpm store already has
+# `@plone/aurora` and its dependencies: only what this app adds is downloaded.
+COPY --chown=node . /app/
 
 RUN <<EOT
     set -e
+    # Keep pnpm from asking to recreate `node_modules`: there's no TTY here.
+    export CI=true
+    pnpm install --frozen-lockfile
     pnpm build
     # Keep only what the server needs at runtime.
     pnpm install --prod --frozen-lockfile
 EOT
 
-FROM node:${NODE_VERSION}-slim
+FROM plone/aurora-prod-config:${AURORA_VERSION}
 
 LABEL maintainer="{{ cookiecutter.author }} <{{ cookiecutter.email }}>" \
       org.label-schema.name="{{ cookiecutter.project_slug }}-frontend" \
       org.label-schema.description="{{ cookiecutter.title }} frontend image." \
       org.label-schema.vendor="{{ cookiecutter.author }}"
 
-WORKDIR /app
-ENV NODE_ENV=production PORT=3000
-COPY --from=builder --chown=node /app /app
-USER node
-EXPOSE 3000
-CMD ["node", "server.js", "./build/server/index.js"]
+# The image runs `node server.js ./build/server/index.js` on port 3000.
+COPY --from=builder /app/ /app/

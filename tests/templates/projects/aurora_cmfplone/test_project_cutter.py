@@ -142,9 +142,15 @@ def test_aurora_frontend_project_files(cutter_result):
     assert "PLONE_VERSION=6" not in makefile
     assert ".backend.base_package_version" in makefile
     assert ".container_images_prefix" in makefile
-    assert "--build-arg AURORA_VERSION" not in makefile
+    assert "--build-arg AURORA_VERSION=$(AURORA_VERSION)" in makefile
     assert "@plone/volto" not in makefile
     assert "jest-addon.config.js" not in makefile
+    dockerfile = (frontend / "Dockerfile").read_text()
+    assert "FROM plone/aurora-builder:${AURORA_VERSION} AS builder" in dockerfile
+    assert "FROM plone/aurora-prod-config:${AURORA_VERSION}" in dockerfile
+    assert "ARG AURORA_VERSION=1.0.0-alpha.5" in dockerfile
+    compose = (project / "docker-compose.yml").read_text()
+    assert "AURORA_VERSION=${AURORA_VERSION}" in compose
     dockerignore = (frontend / ".dockerignore").read_text().splitlines()
     assert {"node_modules", "**/node_modules"} <= set(dockerignore)
     assert "core" not in dockerignore
@@ -176,7 +182,7 @@ def test_python_backend_and_aurora_ci(cutter_result):
     aurora_version = f"$(shell {version} $(CURRENT_DIR)/{workspace_file} | head -1)"
     assert f"AURORA_VERSION := {aurora_version}" in makefile
     assert "mrs.developer.json" not in config
-    assert "--build-arg AURORA_VERSION" not in makefile
+    assert "--build-arg AURORA_VERSION=$(AURORA_VERSION)" in makefile
     assert "frontend-base-version" not in config
     assert "FRONTEND_BASE_VERSION" not in makefile
     assert "volto_version" not in config

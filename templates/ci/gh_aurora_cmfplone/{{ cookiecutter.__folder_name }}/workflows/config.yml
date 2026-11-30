@@ -53,7 +53,7 @@ on:
         value: {{ "${{ jobs.config.outputs.plone-version }}" }}
 {%- if cookiecutter.feature_headless %}
       aurora-version:
-        description: "Aurora version (from frontend/package.json) to be used"
+        description: "Aurora version (from the configDependencies of frontend/pnpm-workspace.yaml) to be used"
         value: {{ "${{ jobs.config.outputs.aurora-version }}" }}
 {%- endif %}
       path-backend:
