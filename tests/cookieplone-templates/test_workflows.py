@@ -83,7 +83,7 @@ def test_aurora_nick_functional_job():
     )
     assert "pnpm add" not in playwright_step["run"]
     assert "pnpm exec playwright install" in playwright_step["run"]
-    assert (root / ".github/tests/aurora-nick.test.js").is_file()
+    assert (root / ".github/tests/aurora-nick.test.cjs").is_file()
 
 
 def test_aurora_cmfplone_functional_job():
@@ -119,7 +119,7 @@ def test_aurora_cmfplone_functional_job():
         step for step in job["steps"] if step.get("name") == "Install Playwright"
     )
     assert "pnpm exec playwright install" in playwright_step["run"]
-    assert (root / ".github/tests/aurora-cmfplone.test.js").is_file()
+    assert (root / ".github/tests/aurora-cmfplone.test.cjs").is_file()
 
 
 def test_frontend_volto18_functional_job():
