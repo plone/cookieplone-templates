@@ -1,0 +1,1 @@
+Renamed the Aurora smoke tests of the functional CI jobs to `.cjs`, since the frontend of an Aurora project is an ES module package. @sneridagh
