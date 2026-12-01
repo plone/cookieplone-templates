@@ -1,22 +1,22 @@
 # syntax=docker/dockerfile:1
+# The version of `@plone/aurora` in the `configDependencies` of
+# `pnpm-workspace.yaml`. `make build-image` and the CI pass it.
 ARG AURORA_VERSION={{ cookiecutter.aurora_version }}
 FROM plone/aurora-builder:${AURORA_VERSION} AS builder
 
-COPY --chown=node packages/{{cookiecutter.frontend_addon_name}} /app/packages/{{cookiecutter.frontend_addon_name}}
-COPY --chown=node registry.config.ts /app/
-COPY --chown=node Makefile /app/Makefile
-COPY --chown=node pnpm-workspace.yaml /app/pnpm-workspace.yaml
-COPY --chown=node .pnpmfile.cjs /app/.pnpmfile.cjs
-COPY --chown=node package.json /app/package.json
-COPY --chown=node pnpm-lock.yaml /app/pnpm-lock.yaml
+# The app and its add-ons in `packages/`, without what `.dockerignore` lists,
+# over the project of the builder image. The builder's pnpm store already has
+# `@plone/aurora` and its dependencies: only what this app adds is downloaded.
+COPY --chown=node . /app/
 
-RUN --mount=type=cache,id=pnpm,target=/app/.pnpm-store,uid=1000 <<EOT
+RUN <<EOT
     set -e
-    pnpm install && make build-deps
+    # Keep pnpm from asking to recreate `node_modules`: there's no TTY here.
+    export CI=true
+    pnpm install --frozen-lockfile
     pnpm build
-    # This is necessary because the build is trying to recreate the node_modules folder
-    # by telling it to CI=1 it will just recreate them
-    CI=1 pnpm install --prod
+    # Keep only what the server needs at runtime.
+    pnpm install --prod --frozen-lockfile
 EOT
 
 FROM plone/aurora-prod-config:${AURORA_VERSION}
@@ -26,15 +26,5 @@ LABEL maintainer="{{ cookiecutter.author }} <{{ cookiecutter.email }}>" \
       org.label-schema.description="{{ cookiecutter.title }} frontend image." \
       org.label-schema.vendor="{{ cookiecutter.author }}"
 
+# The image runs `node server.js ./build/server/index.js` on port 3000.
 COPY --from=builder /app/ /app/
-
-RUN <<EOT
-    set -e
-    # CI=true keeps corepack/pnpm non-interactive: if it decides to reconcile the
-    # copied node_modules it must not block on a modules-purge confirmation
-    # prompt (there is no TTY during the image build).
-    export CI=true
-    corepack enable pnpm
-    corepack use pnpm@{{ versions.frontend_aurora_pnpm }}
-    corepack prepare pnpm@{{ versions.frontend_aurora_pnpm }} --activate
-EOT

@@ -1,19 +1,27 @@
 packages:
-  # all packages in direct subdirs of packages/
-  - 'core/apps/aurora'
-  - 'core/packages/*'
+  # The add-ons of this repository
   - 'packages/*'
   # Support for external packages in another repos
   - 'packages/**/packages/*'
-  - '!core/packages/volto*'
-  - '!core/packages/coresandbox'
 
-publicHoistPattern:
-  - '*eslint*'
-  - '*prettier*'
-  - '*stylelint*'
-  - '*playwright*'
+# Plone Aurora, and its pnpm catalog, which `.pnpmfile.cjs` loads: the
+# versions of the `@plone/*` packages, React, React Router and the tools that
+# go with this release. The packages use them with `catalog:`. To upgrade:
+#
+#   pnpm add --config @plone/aurora@<version>
+#
+# Add a `catalog` here to add versions, or to change one of Plone Aurora's.
+# See https://pnpm.io/config-dependencies and https://pnpm.io/catalogs
+configDependencies:
+  '@plone/aurora': {{ cookiecutter.aurora_version }}
 
+# pnpm waits a day before it installs a new release (`minimumReleaseAge`).
+# Install a Plone Aurora release, and the `@plone/*` packages that go with it,
+# as soon as it's out.
+minimumReleaseAgeExclude:
+  - '@plone/*'
+
+# The same overrides as Plone Aurora: one copy of React and Jotai.
 overrides:
   react: ^19.2.7
   react-dom: ^19.2.7
@@ -26,8 +34,3 @@ allowBuilds:
   lightningcss-cli: true
   msgpackr-extract: true
   unrs-resolver: true
-
-# The default pnpm catalog is loaded from `core/catalog.json` using `.pnpmfile.cjs`.
-# If you want to customize the versions of the catalog, do it in there.
-# You can also add your own custom pnpm catalog using the pnpm named catalogs
-# by defining them here. See https://pnpm.io/catalogs#named-catalogs

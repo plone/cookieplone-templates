@@ -3,7 +3,7 @@
 {{ cookiecutter.description }}
 
 This folder contains the Plone Aurora frontend of [{{ cookiecutter.title }}](../README.md).
-It is a pnpm workspace that checks out Aurora core with `mrs-developer`, and develops the `{{ cookiecutter.__npm_package_name }}` package in `packages/{{ cookiecutter.frontend_addon_name | unscoped_package_name }}`.
+It is a React Router app that installs `@plone/aurora` from npm, and a pnpm workspace that develops the `{{ cookiecutter.__npm_package_name }}` package in `packages/{{ cookiecutter.frontend_addon_name | unscoped_package_name }}`.
 
 
 ## Prerequisites
@@ -25,9 +25,9 @@ corepack enable
 
 ## Aurora version
 
-The Aurora version is the `core.tag` value in `mrs.developer.json`.
-The Makefiles read it from there, both for the checkout and for the `plone/aurora-builder` and `plone/aurora-prod-config` container base images.
-To upgrade Aurora, change that tag, then run `make install`.
+The Aurora version is the version of `@plone/aurora` in the `configDependencies` of `pnpm-workspace.yaml`.
+It brings the pnpm catalog of that release, which `.pnpmfile.cjs` loads: the versions of the `@plone/*` packages, React, React Router and the tools that go with it.
+To upgrade Aurora, run `pnpm add --config @plone/aurora@<version>`, then `make install`.
 
 
 ## Make convenience commands

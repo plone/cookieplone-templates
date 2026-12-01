@@ -658,7 +658,7 @@ jobs:
         working-directory: ${{ env.name }}/frontend
         run: |
           pnpm exec playwright install --with-deps chromium
-          cp "$GITHUB_WORKSPACE/.github/tests/aurora-nick.test.js" .
+          cp "$GITHUB_WORKSPACE/.github/tests/aurora-nick.test.cjs" .
           cp "$GITHUB_WORKSPACE/.github/tests/playwright.smoke.config.cjs" .
 
       - name: Start Nick and Aurora
@@ -744,7 +744,7 @@ jobs:
         working-directory: ${{ env.name }}/frontend
         run: |
           pnpm exec playwright install --with-deps chromium
-          cp "$GITHUB_WORKSPACE/.github/tests/aurora-cmfplone.test.js" .
+          cp "$GITHUB_WORKSPACE/.github/tests/aurora-cmfplone.test.cjs" .
           cp "$GITHUB_WORKSPACE/.github/tests/playwright.smoke.config.cjs" .
 
       - name: Start Plone backend and Aurora
