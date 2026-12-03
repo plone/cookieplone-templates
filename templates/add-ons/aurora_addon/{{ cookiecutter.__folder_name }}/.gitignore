@@ -6,7 +6,6 @@ acceptance/node_modules
 acceptance/results/
 playwright-report/
 test-results/
-.storybook-build
 build
 node_modules
 results

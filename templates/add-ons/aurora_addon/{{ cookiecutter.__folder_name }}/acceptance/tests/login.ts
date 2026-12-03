@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { cookie } from '@plone/react-router';
 
 export type LoginOptions = {
   apiURL?: string;
@@ -27,9 +28,23 @@ function getDefaults(options: LoginOptions) {
   return { apiURL, username, password, frontendURL };
 }
 
+function normalizeSameSite(value: string): 'Lax' | 'Strict' | 'None' {
+  switch (value.toLowerCase()) {
+    case 'none':
+      return 'None';
+    case 'strict':
+      return 'Strict';
+    default:
+      return 'Lax';
+  }
+}
+
 /**
- * Logs in by POSTing to `${apiURL}/@login` and setting the `auth_token`
- * cookie in the current browser context (same behavior as cy.autologin).
+ * Logs in by POSTing to `${apiURL}/@login` and setting the signed `auth_seven`
+ * cookie of Plone Aurora in the current browser context.
+ *
+ * `cookie.serialize()` signs the token with `process.env.COOKIE_SECRET`, as
+ * the app does: both must use the same secret.
  */
 export async function login(page: Page, options: LoginOptions = {}) {
   const { apiURL, username, password, frontendURL } = getDefaults(options);
@@ -50,11 +65,23 @@ export async function login(page: Page, options: LoginOptions = {}) {
     throw new Error('Login failed: response did not include body.token');
   }
 
+  // Sign the token exactly like the server does, so it passes cookie.parse.
+  const serialized = await cookie.serialize(body.token);
+  const match = serialized.match(/^auth_seven=([^;]+);?/);
+  if (!match) {
+    throw new Error('Failed to serialize auth cookie');
+  }
+
   await page.context().addCookies([
     {
-      name: 'auth_token',
-      value: body.token,
+      name: 'auth_seven',
+      value: match[1],
       url: frontendURL,
+      httpOnly: /; ?HttpOnly/i.test(serialized),
+      secure: /; ?Secure/i.test(serialized),
+      sameSite: normalizeSameSite(
+        /; ?SameSite=([^;]+)/i.exec(serialized)?.[1] || 'lax',
+      ),
     },
   ]);
 

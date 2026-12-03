@@ -1,7 +1,6 @@
 *.log
 .plone
 .react-router
-.storybook-build
 acceptance
 build
 cache

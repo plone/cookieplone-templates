@@ -9,15 +9,12 @@ GITHUB_WORKFLOWS = [
     ".github/workflows/changelog.yml",
     ".github/workflows/code.yml",
     ".github/workflows/i18n.yml",
-    ".github/workflows/storybook.yml",
     ".github/workflows/unit.yml",
 ]
 
 
 ROOT_FILES = [
     *GITHUB_WORKFLOWS,
-    ".storybook/main.js",
-    ".storybook/preview.jsx",
     ".gitignore",
     ".npmignore",
     ".prettierignore",
@@ -116,7 +113,6 @@ def test_pkg_nick_files_generated(cutter_result, file_path: str):
         [".github/workflows/changelog.yml", "github-workflow"],
         [".github/workflows/code.yml", "github-workflow"],
         [".github/workflows/i18n.yml", "github-workflow"],
-        [".github/workflows/storybook.yml", "github-workflow"],
         [".github/workflows/unit.yml", "github-workflow"],
         ["package.json", "package"],
         ["packages/{package_name}/package.json", "package"],

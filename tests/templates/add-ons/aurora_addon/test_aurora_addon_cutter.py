@@ -10,7 +10,6 @@ GITHUB_ACTIONS = [
     ".github/workflows/changelog.yml",
     ".github/workflows/code.yml",
     ".github/workflows/i18n.yml",
-    ".github/workflows/storybook.yml",
     ".github/workflows/unit.yml",
 ]
 
@@ -24,8 +23,6 @@ VSCODE_SETTINGS = [
 ROOT_FILES = [
     *GITHUB_ACTIONS,
     *VSCODE_SETTINGS,
-    ".storybook/main.js",
-    ".storybook/preview.jsx",
     "app/entry.client.tsx",
     "app/entry.server.tsx",
     "app/root.tsx",
@@ -137,7 +134,6 @@ def test_pkg_src_files_generated(cutter_result, file_path: str):
         [".github/workflows/changelog.yml", "github-workflow"],
         [".github/workflows/code.yml", "github-workflow"],
         [".github/workflows/i18n.yml", "github-workflow"],
-        [".github/workflows/storybook.yml", "github-workflow"],
         [".github/workflows/unit.yml", "github-workflow"],
         ["package.json", "package"],
         ["packages/seven-addon/package.json", "package"],

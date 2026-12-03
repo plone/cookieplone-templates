@@ -1,0 +1,1 @@
+Fix the `login()` acceptance helper of the Plone Aurora add-on template: it sets the signed `auth_seven` cookie that Plone Aurora reads, instead of an unsigned `auth_token` cookie. Let `workerd` run its build script, so `pnpm install` works with a Plone Aurora checkout in `core/`. @sneridagh
