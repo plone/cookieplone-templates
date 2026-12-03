@@ -14,7 +14,8 @@ They live in `tests/` and are configured through
 - `tests/test.ts` — the extended `test`/`expect`. Provides an auto `resetBackend`
   fixture that tears down and sets up the backend around every test.
 - `tests/login.ts` — `login(page)`, authenticates via `@login` and sets the
-  `auth_token` cookie (equivalent to Cypress' `cy.autologin`).
+  signed `auth_seven` cookie of Plone Aurora (equivalent to Cypress'
+  `cy.autologin`). It signs it with `COOKIE_SECRET`, like the app.
 - `tests/content.ts` — `createContent(...)`, creates content through the REST
   API (equivalent to `cy.createContent`).
 - `tests/accessibility.ts` — `expectNoAccessibilityViolations(page, ...)`, an
