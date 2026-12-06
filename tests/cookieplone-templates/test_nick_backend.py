@@ -8,17 +8,24 @@ def test_nick_projects_use_shared_backend_source(templates_folder):
     for template_name in NON_EMBEDDED_NICK_TEMPLATES:
         template_path = templates_folder / "projects" / template_name
         config = json.loads((template_path / "cookieplone.json").read_text())
-        subtemplate_ids = {item["id"] for item in config["config"]["subtemplates"]}
+        subtemplate_ids = {
+            item["id"] for item in config["config"]["subtemplates"]
+        }
 
         assert "sub/nick_backend" in subtemplate_ids
-        inline_backend = template_path / "{{ cookiecutter.__folder_name }}" / "backend"
+        inline_backend = (
+            template_path / "{{ cookiecutter.__folder_name }}" / "backend"
+        )
         assert not any(path.is_file() for path in inline_backend.rglob("*"))
 
 
 def test_shared_nick_backend_contains_scaffold(templates_folder):
     """Keep the backend implementation in its dedicated subtemplate."""
     backend = (
-        templates_folder / "sub" / "nick_backend" / "{{ cookiecutter.__folder_name }}"
+        templates_folder
+        / "sub"
+        / "nick_backend"
+        / "{{ cookiecutter.__folder_name }}"
     )
 
     assert (backend / "package.json").is_file()

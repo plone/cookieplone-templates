@@ -187,7 +187,9 @@ def test_upstream_nick_configuration(cutter_result):
     assert not (project_path / "backend/jsconfig.json").exists()
     assert not (project_path / "backend/eslint.config.mjs").exists()
 
-    frontend_package = json.loads((project_path / "frontend/package.json").read_text())
+    frontend_package = json.loads(
+        (project_path / "frontend/package.json").read_text()
+    )
     frontend_test = frontend_package["scripts"]["test"]
     assert frontend_test.count("--passWithNoTests") == 1
 
@@ -235,8 +237,6 @@ def test_backend_image(cutter_result):
     assert "container-image-build-push.yml" in backend_ci
     main_ci = (project_path / ".github/workflows/main.yml").read_text()
     assert "image-name-suffix: backend" in main_ci
-
-
 def test_backend_toolchain_versions_from_config(cutter_result, cookieplone_root):
     """The composed nick_backend sub-template resolves ``config.versions``."""
     config = json.loads((cookieplone_root / "cookieplone-config.json").read_text())
