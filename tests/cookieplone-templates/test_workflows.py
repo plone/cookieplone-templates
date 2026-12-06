@@ -107,9 +107,7 @@ def test_aurora_cmfplone_functional_job():
         for step in job["steps"]
         if step.get("uses") == "JarvusInnovations/background-action@v2"
     )
-    assert background_step["env"]["PLONE_API_PATH"] == (
-        "http://localhost:8080/Plone"
-    )
+    assert background_step["env"]["PLONE_API_PATH"] == ("http://localhost:8080/Plone")
     assert "make backend-start &" in background_step["with"]["run"]
     assert "pnpm build && pnpm start:prod" in background_step["with"]["run"]
     assert "http-get://localhost:8080/Plone" in background_step["with"]["wait-on"]
@@ -132,13 +130,14 @@ def test_frontend_volto18_functional_job():
     assert "frontend-functional-volto18" in workflow["jobs"]["report"]["needs"]
 
     steps = {step.get("name"): step for step in job["steps"]}
-    assert steps["Resolve latest Volto 18"]["run"].strip().startswith(
-        "VOLTO_18_VERSION=$(npm view @plone/volto dist-tags.volto-18)"
+    assert (
+        steps["Resolve latest Volto 18"]["run"]
+        .strip()
+        .startswith("VOLTO_18_VERSION=$(npm view @plone/volto dist-tags.volto-18)")
     )
     generate_step = steps["Generate"]
     assert (
-        generate_step["with"]["frontend-volto-version"]
-        == "${{ env.VOLTO_18_VERSION }}"
+        generate_step["with"]["frontend-volto-version"] == "${{ env.VOLTO_18_VERSION }}"
     )
 
     commands = {

@@ -79,9 +79,7 @@ def test_nick_configuration(cutter_result):
 def test_frontend_toolchain_versions_from_config(cutter_result, cookieplone_root):
     """Toolchain pins should be sourced from ``config.versions``, not literals."""
     versions = _config_versions(cookieplone_root)
-    package = json.loads(
-        (cutter_result.project_path / "package.json").read_text()
-    )
+    package = json.loads((cutter_result.project_path / "package.json").read_text())
 
     assert package["devDependencies"]["typescript"] == versions["backend_typescript"]
     assert package["devDependencies"]["vitest"] == versions["backend_vitest"]
