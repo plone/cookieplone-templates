@@ -30,6 +30,11 @@ overrides:
   react-dom: ^19.2.7
   jotai: ^2.12.5
 
+# Deduplicate compatible dependency versions on every install, as Plone Aurora
+# does: after an upgrade of Plone Aurora, a package that wasn't released again
+# moves to the newer versions of its dependencies, if its ranges allow them.
+autoDedupe: true
+
 allowBuilds:
   '@swc/core': true
   '@tailwindcss/oxide': true

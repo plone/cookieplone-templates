@@ -1,0 +1,1 @@
+Enabled `autoDedupe` in the `pnpm-workspace.yaml` of the Aurora add-on template, as in Plone Aurora, so that an upgrade of Plone Aurora leaves no older copies of its packages in the lock file. @sneridagh
