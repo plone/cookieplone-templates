@@ -212,6 +212,7 @@ def test_aurora_frontend_uses_pnpm_catalog(cutter_result):
     assert workspace["configDependencies"]["@plone/aurora"] == "1.0.0-alpha.5"
     assert (frontend / ".pnpmfile.cjs").is_file()
     assert workspace["overrides"]["jotai"] == "^2.12.5"
+    assert workspace["autoDedupe"] is True
     assert workspace["allowBuilds"]["@tailwindcss/oxide"] is True
     assert "cypress" not in workspace["allowBuilds"]
     assert not (frontend / ".npmrc").exists()
