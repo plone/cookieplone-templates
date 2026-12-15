@@ -15,8 +15,10 @@ RUN <<EOT
     export CI=true
     pnpm install --frozen-lockfile
     pnpm build
-    # Keep only what the server needs at runtime.
-    pnpm install --prod --frozen-lockfile
+    # Keep only what the server needs at runtime. Installing again with
+    # `--prod` over this full install only unlinks the devDependencies: their
+    # files stay in `node_modules/.pnpm` and would be copied into the image.
+    pnpm prune --prod
 EOT
 
 FROM plone/aurora-prod-config:${AURORA_VERSION}
