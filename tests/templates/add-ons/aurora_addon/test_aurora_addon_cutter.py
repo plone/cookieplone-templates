@@ -158,6 +158,8 @@ def test_json_schema(
         (".github/workflows/changelog.yml", "pipx", False),
         ("packages/seven-addon/.release-it.json", "uvx towncrier build", True),
         ("packages/seven-addon/.release-it.json", "pipx", False),
+        ("Dockerfile", "pnpm prune --prod", True),
+        ("Dockerfile", "pnpm install --prod", False),
     ],
 )
 def test_content(cutter_result, file_path: str, text: str, expected: bool):
