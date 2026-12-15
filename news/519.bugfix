@@ -1,0 +1,1 @@
+Remove `corepack use` from the frontend `Dockerfile` of projects and add-ons: it ran `pnpm install` again in the production image, adding about 1.4 GB. @jladage
