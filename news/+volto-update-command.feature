@@ -1,0 +1,1 @@
+Added a `make update-volto` command to the Volto project and add-on frontends. It updates the Volto version in `mrs.developer.json` and, for Volto 19, `@plone/pnpm-plugin-volto` to the same version, then reinstalls. Use `make update-volto VERSION=19.9.0` for a given version. @sneridagh

@@ -58,6 +58,19 @@ install: ## Installs the add-on in a development environment
 	pnpm i
 	make build-deps
 
+VERSION ?= latest
+
+.PHONY: update-volto
+update-volto: ## Update Volto to VERSION, the latest release by default, and @plone/pnpm-plugin-volto with it
+	version="$(VERSION)"; \
+	if [ "$$version" = "latest" ]; then version=$$(pnpm view @plone/volto version); fi; \
+	echo "$(GREEN)==> Updating Volto to $$version$(RESET)"; \
+	node -e 'const fs = require("fs"); const file = "mrs.developer.json"; const data = JSON.parse(fs.readFileSync(file, "utf8")); data.core.tag = process.argv[1]; delete data.core.branch; fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");' "$$version"
+{%- if cookiecutter.volto_version >= '19' %} && \
+	pnpm add --config "@plone/pnpm-plugin-volto@^$$version"
+{%- endif %}
+	make install
+
 .PHONY: start
 start: ## Starts Volto, allowing reloading of the add-on during development
 	pnpm start
