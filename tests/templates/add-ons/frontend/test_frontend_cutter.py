@@ -160,7 +160,7 @@ def test_pnpm_12_configuration(cutter_result_volto_19):
 
     assert package["packageManager"] == "pnpm@12.30.1"
     assert "pnpm" not in package
-    assert workspace["configDependencies"] == {"@plone/pnpm-plugin-volto": "^19.0.0"}
+    assert workspace["configDependencies"] == {"@plone/pnpm-plugin-volto": "^19.9.0"}
     assert workspace["minimumReleaseAgeExclude"] == ["@plone/pnpm-plugin-volto"]
     assert "public-hoist-pattern" not in npmrc
 
