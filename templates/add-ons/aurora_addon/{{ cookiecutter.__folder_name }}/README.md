@@ -3,7 +3,6 @@
 {{ cookiecutter.description }}
 
 [![npm](https://img.shields.io/npm/v/{{ cookiecutter.__npm_package_name }})](https://www.npmjs.com/package/{{ cookiecutter.__npm_package_name }})
-[![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://{{ cookiecutter.github_organization }}.github.io/{{ cookiecutter.frontend_addon_name }}/)
 [![Code analysis checks](https://github.com/{{ cookiecutter.github_organization }}/{{ cookiecutter.frontend_addon_name }}/actions/workflows/code.yml/badge.svg)](https://github.com/{{ cookiecutter.github_organization }}/{{ cookiecutter.frontend_addon_name }}/actions/workflows/code.yml)
 [![Unit tests](https://github.com/{{ cookiecutter.github_organization }}/{{ cookiecutter.frontend_addon_name }}/actions/workflows/unit.yml/badge.svg)](https://github.com/{{ cookiecutter.github_organization }}/{{ cookiecutter.frontend_addon_name }}/actions/workflows/unit.yml)
 
@@ -13,63 +12,20 @@
 
 ## Installation
 
-To install your project, you must choose the method appropriate to your version of Volto.
+Add `{{ cookiecutter.__npm_package_name }}` to the dependencies of your Plone Aurora app:
 
-
-### Volto 17 and earlier
-
-Create a new Volto project (you can skip this step if you already have one):
-
-```
-npm install -g yo @plone/generator-volto
-yo @plone/volto my-volto-project --addon {{ cookiecutter.__npm_package_name }}
-cd my-volto-project
+```shell
+pnpm add {{ cookiecutter.__npm_package_name }}
 ```
 
-Add `{{ cookiecutter.__npm_package_name }}` to your package.json:
+Then add it to the add-ons in the app's `registry.config.ts`:
 
-```JSON
-"addons": [
-    "{{ cookiecutter.__npm_package_name }}"
-],
+```ts
+import { addons } from '@plone/aurora/registry.config';
 
-"dependencies": {
-    "{{ cookiecutter.__npm_package_name }}": "*"
-}
-```
+addons.push('{{ cookiecutter.__npm_package_name }}');
 
-Download and install the new add-on by running:
-
-```
-yarn install
-```
-
-Start volto with:
-
-```
-yarn start
-```
-
-### Volto 18 and later
-
-Add `{{ cookiecutter.__npm_package_name }}` to your `package.json`:
-
-```json
-"dependencies": {
-    "{{ cookiecutter.__npm_package_name }}": "*"
-}
-```
-
-Add `{{ cookiecutter.__npm_package_name }}` to your `volto.config.js`:
-
-```javascript
-const addons = ['{{ cookiecutter.__npm_package_name }}'];
-```
-
-If this package provides a Volto theme, and you want to activate it, then add the following to your `volto.config.js`:
-
-```javascript
-const theme = '{{ cookiecutter.__npm_package_name }}';
+export { addons };
 ```
 
 ## Test installation
@@ -79,8 +35,11 @@ Visit http://localhost:3000/ in a browser, login, and check the awesome new feat
 
 ## Development
 
-The development of this add-on is done in isolation using a new approach using pnpm workspaces and latest `mrs-developer` and other Volto core improvements.
-For this reason, it only works with pnpm and Volto 18 (currently in alpha).
+This repository is a Plone Aurora app that installs the add-on from `packages/{{ cookiecutter.frontend_addon_name }}`.
+It's a standard React Router app: `app/`, `react-router.config.ts` and `vite.config.ts` come with `@plone/aurora`, from npm.
+The add-on and the app take their dependency versions from the pnpm catalog of `@plone/aurora`, with `catalog:`.
+The version of `@plone/aurora` is in the `configDependencies` of `pnpm-workspace.yaml`, and `.pnpmfile.cjs` loads its catalog.
+To upgrade Plone Aurora, run `pnpm add --config @plone/aurora@<version>`, then `make install`.
 
 
 ### Pre-requisites
@@ -105,8 +64,9 @@ Run `make help` to list the available commands.
 ```text
 help                             Show this help
 install                          Installs the add-on in a development environment
-start                            Starts Volto, allowing reloading of the add-on during development
+start                            Starts Plone Aurora in development mode, reloading the add-on on changes
 build                            Build a production bundle for distribution of the project with the add-on
+typecheck                        Check the types of the app and the add-on
 i18n                             Sync i18n
 ci-i18n                          Check if i18n is not synced
 format                           Format codebase
@@ -116,8 +76,6 @@ release-dry-run                  Dry-run the release of the add-on on npmjs.org
 test                             Run unit tests
 ci-test                          Run unit tests in CI
 backend-docker-start             Starts a Docker-based backend for development
-storybook-start                  Start Storybook server on port 6006
-storybook-build                  Build Storybook
 acceptance-frontend-dev-start    Start acceptance frontend in development mode
 acceptance-frontend-prod-start   Start acceptance frontend in production mode
 acceptance-backend-start         Start backend acceptance server
@@ -147,6 +105,35 @@ In a separate terminal session, start the frontend.
 
 ```shell
 make start
+```
+
+### Develop against an unreleased Plone Aurora
+
+The app installs the released Plone Aurora packages from npm.
+To develop against a branch of Plone Aurora that isn't released yet, check it out in `core/`.
+
+```shell
+make core
+```
+
+It clones the `main` branch of Plone Aurora in `core/`, links every `@plone/*` package to the one in `core/packages`, and builds them.
+Choose another branch, or your fork, with `CORE_BRANCH` and `CORE_REPOSITORY`.
+
+```shell
+make core CORE_BRANCH=my-feature CORE_REPOSITORY=git@github.com:me/aurora.git
+```
+
+`make start` then uses the source of the checkout, and reloads when you change it.
+After you pull changes in `core/`, run `make install build-core`.
+
+`pnpm-lock.yaml` doesn't change while `core/` exists, so you can't commit the checkout's versions by mistake.
+`.pnpmfile.cjs` does the linking, and only when `core/` exists.
+CI and the Docker image use the released packages: a frozen install refuses the checkout, and `.dockerignore` leaves it out.
+
+To use the released packages again, remove the checkout.
+
+```shell
+make remove-core
 ```
 
 ### Lint code
@@ -181,7 +168,7 @@ Run unit tests.
 make test
 ```
 
-### Run Cypress tests
+### Run acceptance tests
 
 Run each of these steps in separate terminal sessions.
 

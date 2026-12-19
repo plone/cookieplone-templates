@@ -1,10 +1,11 @@
 *.log
-.storybook-build
+.plone
+.react-router
 acceptance
 build
 cache
-core
 node_modules
+**/node_modules
 playwright-report
 test-results
 Dockerfile
