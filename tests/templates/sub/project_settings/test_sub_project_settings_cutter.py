@@ -92,5 +92,5 @@ def test_frontend_dockerfile_prunes_dev_dependencies(cutter_result):
         pytest.skip("Frontend is not generated when headless feature is disabled")
     path = (cutter_result.project_path / "frontend/Dockerfile").resolve()
     content = path.read_text()
-    assert "CI=1 pnpm prune --prod" in content
+    assert "pnpm prune --prod" in content
     assert "CI=1 pnpm install --prod" not in content

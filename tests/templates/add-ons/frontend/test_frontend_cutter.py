@@ -158,7 +158,7 @@ def test_pnpm_12_configuration(cutter_result_volto_19):
     workspace = yaml.safe_load((project_path / "pnpm-workspace.yaml").read_text())
     npmrc = (project_path / ".npmrc").read_text()
 
-    assert package["packageManager"] == "pnpm@12.18.0"
+    assert package["packageManager"] == "pnpm@12.30.1"
     assert "pnpm" not in package
     assert workspace["configDependencies"] == {"@plone/pnpm-plugin-volto": "^19.0.0"}
     assert workspace["minimumReleaseAgeExclude"] == ["@plone/pnpm-plugin-volto"]

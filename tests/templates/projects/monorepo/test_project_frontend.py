@@ -52,3 +52,14 @@ def test_release_it_settings(cutter_result):
     assert data["github"]["release"] is False
     assert data["npm"]["publish"] is False
     assert data["plonePrePublish"]["publish"] is False
+
+
+def test_dockerfile_copies_package_json(cutter_result):
+    """Test the Dockerfile copies the project's package.json as-is."""
+    dockerfile = (cutter_result.project_path / "frontend" / "Dockerfile").read_text()
+    copy_lines = [line for line in dockerfile.splitlines() if line.startswith("COPY")]
+    assert any(
+        " package.json " in line and line.endswith(" /app/") for line in copy_lines
+    )
+    assert "package.json.temp" not in dockerfile
+    assert "pnpm install --frozen-lockfile" in dockerfile

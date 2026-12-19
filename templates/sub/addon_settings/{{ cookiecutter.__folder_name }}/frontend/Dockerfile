@@ -3,36 +3,22 @@ ARG VOLTO_VERSION=latest
 FROM plone/frontend-builder:${VOLTO_VERSION} AS builder
 
 COPY --chown=node packages/{{cookiecutter.__frontend_addon_name}} /app/packages/{{cookiecutter.__frontend_addon_name}}
-COPY --chown=node volto.config.js /app/
-COPY --chown=node package.json /app/package.json.temp
-COPY --chown=node mrs.developer.json /app/
-COPY --chown=node pnpm-workspace.yaml /app/
-COPY --chown=node pnpm-lock.yaml /app/pnpm-lock.yaml
+# Copy the project's own package.json as-is, not merged into the image's one.
+# It matches the project's pnpm-lock.yaml, and its packageManager sets the
+# pnpm version that installs and builds the project, not the image's one.
+COPY --chown=node volto.config.js package.json mrs.developer.json pnpm-workspace.yaml pnpm-lock.yaml /app/
 
 RUN --mount=type=cache,id=pnpm,target=/app/.pnpm-store,uid=1000 <<EOT
     set -e
-    python3 <<'PYTHON'
-import json
-
-with open("package.json.temp") as fh:
-    project = json.load(fh)
-with open("package.json") as fh:
-    data = json.load(fh)
-data["dependencies"].update(project["dependencies"])
-# Use the project's pnpm version and settings, not the image's ones
-data["packageManager"] = project["packageManager"]
-data.pop("pnpm", None)
-if "pnpm" in project:
-    data["pnpm"] = project["pnpm"]
-with open("package.json", "w") as fh:
-    json.dump(data, fh, indent=2)
-PYTHON
-    rm package.json.temp
+    # Keep pnpm from asking to recreate the image's node_modules, when the
+    # project uses another pnpm version: there's no TTY here.
+    export CI=true
     pnpm dlx mrs-developer missdev --no-config --fetch-https
-    pnpm install && pnpm build:deps
+    pnpm install --frozen-lockfile
+    pnpm build:deps
     pnpm build
     # Remove devDependencies from node_modules/.pnpm before copying to runtime
-    CI=1 pnpm prune --prod
+    pnpm prune --prod
 EOT
 
 FROM plone/frontend-prod-config:${VOLTO_VERSION}
