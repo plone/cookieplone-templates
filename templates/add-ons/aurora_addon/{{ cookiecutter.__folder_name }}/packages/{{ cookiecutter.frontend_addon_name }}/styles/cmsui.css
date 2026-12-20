@@ -1,0 +1,23 @@
+/*
+ * CMSUI styles of {{ cookiecutter.__npm_package_name }}.
+ *
+ * The styles loader of @plone/registry imports this file in the CMSUI only.
+ * Use it for the add-on's own CMSUI components, such as control panels,
+ * widgets or toolbar buttons. The content that editors edit is styled in
+ * `content.css`, and its token values are set in `tokens.css`.
+ *
+ * Rules:
+ * - The loader imports this file without a layer, so declare one: put your
+ *   rules in `@layer custom`, the highest layer.
+ * - The CMSUI keeps its own look: don't set the theme's token values here.
+ *
+ * See README.md in this folder for the documentation.
+ *
+ * Example:
+ *
+ * @layer custom {
+ *   :where(.my-addon-controlpanel) {
+ *     max-width: 60rem;
+ *   }
+ * }
+ */
