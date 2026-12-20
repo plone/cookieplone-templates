@@ -29,6 +29,12 @@ jobs:
       matrix:
         python-version: {{ cookiecutter.__gha_python_versions }}
         plone-version: {{ cookiecutter.__gha_plone_versions }}
+{%- if "3.10" in cookiecutter.__gha_python_versions and "6.2-latest" in cookiecutter.__gha_plone_versions %}
+        exclude:
+          # Plone 6.2 requires Python 3.11 or later.
+          - python-version: "3.10"
+            plone-version: "6.2-latest"
+{%- endif %}
     with:
       python-version: {{ "${{ matrix.python-version }}" }}
       plone-version: {{ "${{ matrix.plone-version }}" }}
