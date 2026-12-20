@@ -85,3 +85,12 @@ def test_json_files_are_valid(cutter_result, file_path: str):
     path = (cutter_result.project_path / file_path).resolve()
     result = json.loads(path.read_text())
     assert isinstance(result, dict | list)
+
+
+def test_frontend_dockerfile_prunes_dev_dependencies(cutter_result):
+    if not cutter_result.context.get("feature_headless", True):
+        pytest.skip("Frontend is not generated when headless feature is disabled")
+    path = (cutter_result.project_path / "frontend/Dockerfile").resolve()
+    content = path.read_text()
+    assert "CI=1 pnpm prune --prod" in content
+    assert "CI=1 pnpm install --prod" not in content
