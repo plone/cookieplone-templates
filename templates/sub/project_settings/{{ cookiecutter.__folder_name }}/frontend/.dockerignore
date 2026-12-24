@@ -2,6 +2,8 @@
 acceptance
 build
 cache
+{%- if cookiecutter.volto_version < '20' %}
 cypress
+{%- endif %}
 Dockerfile
 node_modules

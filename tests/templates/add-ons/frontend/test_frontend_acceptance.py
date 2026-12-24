@@ -24,7 +24,19 @@ def test_playwright_in_volto_20(cutter_result_volto_20):
     package = json.loads((path / "package.json").read_text())
 
     assert all((path / name).is_file() for name in PLAYWRIGHT_FILES)
-    assert not (path / "cypress.config.js").exists()
-    assert not (path / "cypress").exists()
     assert package["devDependencies"]["@playwright/test"] == "catalog:"
-    assert "cypress" not in (path / "Makefile").read_text().lower()
+
+
+def test_no_cypress_in_volto_20(cutter_result_volto_20):
+    """Volto 20 doesn't ship Cypress, so no generated file mentions it."""
+    path = cutter_result_volto_20.project_path
+    generated = [
+        item for item in path.rglob("*") if ".git" not in item.relative_to(path).parts
+    ]
+
+    assert not [item for item in generated if "cypress" in item.name.lower()]
+    assert not [
+        item
+        for item in generated
+        if item.is_file() and b"cypress" in item.read_bytes().lower()
+    ]

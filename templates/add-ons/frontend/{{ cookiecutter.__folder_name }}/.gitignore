@@ -2,7 +2,9 @@
 .settings/
 .vscode
 *~
+{%- if cookiecutter.volto_version < '20' %}
 acceptance/cypress/videos/
+{%- endif %}
 acceptance/node_modules
 playwright-report
 .storybook-build
