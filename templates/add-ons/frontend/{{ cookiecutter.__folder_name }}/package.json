@@ -42,6 +42,10 @@
     "{{ cookiecutter.__npm_package_name }}": "workspace:*"
   },
   "devDependencies": {
+{%- if cookiecutter.volto_version >= '20' %}
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+{%- endif %}
     "mrs-developer": "{{ versions.frontend_mrs_developer }}"
   },
 {%- if cookiecutter.volto_version < '19' %}

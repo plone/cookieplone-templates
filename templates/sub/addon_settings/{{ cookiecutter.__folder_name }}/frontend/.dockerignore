@@ -1,4 +1,5 @@
 *.log
+acceptance
 build
 cache
 cypress

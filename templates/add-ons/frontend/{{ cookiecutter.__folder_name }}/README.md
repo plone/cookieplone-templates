@@ -131,8 +131,14 @@ acceptance-frontend-dev-start    Start acceptance frontend in development mode
 acceptance-frontend-prod-start   Start acceptance frontend in production mode
 acceptance-backend-start         Start backend acceptance server
 ci-acceptance-backend-start      Start backend acceptance server in headless mode for CI
+{% if cookiecutter.volto_version >= '20' -%}
+acceptance-install               Install the browser that Playwright uses for the acceptance tests
+acceptance-test                  Start Playwright in interactive mode
+ci-acceptance-test               Run the Playwright tests in headless mode for CI
+{% else -%}
 acceptance-test                  Start Cypress in interactive mode
 ci-acceptance-test               Run cypress tests in headless mode for CI
+{% endif -%}
 ```
 
 ### Development environment set up
@@ -189,8 +195,16 @@ Run unit tests.
 make test
 ```
 
-### Run Cypress tests
+### Run {{ 'Playwright' if cookiecutter.volto_version >= '20' else 'Cypress' }} tests
 
+{% if cookiecutter.volto_version >= '20' -%}
+Install the browser that Playwright uses. You need to do this only once.
+
+```shell
+make acceptance-install
+```
+
+{% endif -%}
 Run each of these steps in separate terminal sessions.
 
 In the first session, start the frontend in development mode.
@@ -205,7 +219,7 @@ In the second session, start the backend acceptance server.
 make acceptance-backend-start
 ```
 
-In the third session, start the Cypress interactive test runner.
+In the third session, start the {{ 'Playwright' if cookiecutter.volto_version >= '20' else 'Cypress' }} interactive test runner.
 
 ```shell
 make acceptance-test
