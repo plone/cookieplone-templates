@@ -142,7 +142,7 @@
       "__node_version": {
         "type": "string",
         "title": "__node_version",
-        "default": "{{ cookiecutter.volto_version | node_version_for_volto }}",
+        "default": "{{ '26' if cookiecutter.volto_version >= '20' else cookiecutter.volto_version | node_version_for_volto }}",
         "validator": "",
         "format": "computed"
       },
