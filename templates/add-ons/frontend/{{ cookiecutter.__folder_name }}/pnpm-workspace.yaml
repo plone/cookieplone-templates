@@ -10,7 +10,7 @@ packages:
 # See https://www.npmjs.com/package/@plone/pnpm-plugin-volto
 # Your own settings in this file win over the shared ones.
 configDependencies:
-  '@plone/pnpm-plugin-volto': ^19.9.0
+  '@plone/pnpm-plugin-volto': {{ '^20.0.0-alpha.0' if cookiecutter.volto_version >= '20' else '^19.9.0' }}
 
 # pnpm doesn't install versions published less than a day ago.
 # The shared settings can carry security fixes, so get them as soon as they're released.
