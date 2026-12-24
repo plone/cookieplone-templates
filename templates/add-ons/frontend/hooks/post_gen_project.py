@@ -31,6 +31,12 @@ def remove_conditional_files(context, output_dir):
     if context["volto_version"] < "19":
         (output_dir / ".pnpmfile.cjs").unlink()
 
+    # Oxlint replaces ESLint in Volto 20
+    if context["volto_version"] >= "20":
+        (output_dir / ".eslintrc.js").unlink()
+    else:
+        (output_dir / ".oxlintrc.json").unlink()
+
 
 def generate_docs_starter(context, output_dir):
     """Generate documentation scaffold"""
@@ -69,6 +75,7 @@ def generate_ide_vscode(context, output_dir):
     vscode_context = OrderedDict({
         "backend_path": "",
         "frontend_path": "./",
+        "frontend_linter": "oxlint" if context["volto_version"] >= "20" else "eslint",
         "ansible_path": "",
         "__cookieplone_repository_path": context["__cookieplone_repository_path"],
     })

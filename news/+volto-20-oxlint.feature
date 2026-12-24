@@ -1,0 +1,1 @@
+Volto 20 projects and add-ons lint with Oxlint instead of ESLint, as Volto does. The Visual Studio Code settings recommend its extension. Projects and add-ons for Volto 18 and 19 keep ESLint. @sneridagh

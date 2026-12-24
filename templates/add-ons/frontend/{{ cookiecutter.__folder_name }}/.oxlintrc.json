@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./core/packages/volto/oxlint.base.json"],
+  "categories": { "correctness": "off" },
+  "ignorePatterns": ["core/**"]
+}

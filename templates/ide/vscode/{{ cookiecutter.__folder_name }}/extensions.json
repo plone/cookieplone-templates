@@ -1,7 +1,7 @@
 {
   "recommendations": [
     {%- if cookiecutter.frontend_path != '' %}
-    "dbaeumer.vscode-eslint",
+    "{{ 'oxc.oxc-vscode' if cookiecutter.frontend_linter == 'oxlint' else 'dbaeumer.vscode-eslint' }}",
     "stylelint.vscode-stylelint",
     "esbenp.prettier-vscode",
     {%- endif %}

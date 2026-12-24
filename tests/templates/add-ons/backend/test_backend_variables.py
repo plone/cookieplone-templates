@@ -1,6 +1,7 @@
 ALLOWED_MISSING = [
     "ansible_path",
     "backend_path",
+    "frontend_linter",
     "frontend_path",
     "initialize_git",
     "python_version",

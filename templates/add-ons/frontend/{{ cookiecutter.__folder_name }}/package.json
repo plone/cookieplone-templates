@@ -23,8 +23,13 @@
 {%- else %}
     "test": "pnpm --filter {{ cookiecutter.__npm_package_name }} exec vitest --passWithNoTests",
 {%- endif %}
+{%- if cookiecutter.volto_version >= '20' %}
+    "lint": "oxlint --deny-warnings packages",
+    "lint:fix": "oxlint --deny-warnings --fix packages",
+{%- else %}
     "lint": "VOLTOCONFIG=$(pwd)/volto.config.js eslint --max-warnings=0 'packages/**/src/**/*.{js,jsx,ts,tsx}'",
     "lint:fix": "VOLTOCONFIG=$(pwd)/volto.config.js eslint --fix 'packages/**/src/**/*.{js,jsx,ts,tsx}'",
+{%- endif %}
     "prettier": "prettier --check 'packages/**/src/**/*.{js,jsx,ts,tsx}'",
     "prettier:fix": "prettier --write 'packages/**/src/**/*.{js,jsx,ts,tsx}' ",
     "stylelint": "stylelint 'packages/**/src/**/*.{css,scss,less}' --allow-empty-input",

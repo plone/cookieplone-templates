@@ -110,7 +110,7 @@ make format
 | --- | --- | --- | --- |
 | backend | Ruff | Python code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
 | backend | `zpretty` | XML and ZCML formatting  | -- |
-| frontend | ESLint | Fixes most common frontend issues | [`frontend/.eslintrc.js`](.frontend/.eslintrc.js) |
+| frontend | {{ 'Oxlint' if cookiecutter.volto_version >= '20' else 'ESLint' }} | Fixes most common frontend issues | [`frontend/{{ '.oxlintrc.json' if cookiecutter.volto_version >= '20' else '.eslintrc.js' }}`](./frontend/{{ '.oxlintrc.json' if cookiecutter.volto_version >= '20' else '.eslintrc.js' }}) |
 | frontend | prettier | Format JS and Typescript code  | [`frontend/.prettierrc`](.frontend/.prettierrc) |
 | frontend | Stylelint | Format Styles (css, less, sass)  | [`frontend/.stylelintrc`](.frontend/.stylelintrc) |
 
@@ -129,7 +129,7 @@ make lint
 | backend | Pyroma | Checks Python package metadata  | -- |
 | backend | check-python-versions | Checks Python version information  | -- |
 | backend | `zpretty` | Checks XML and ZCML formatting  | -- |
-| frontend | ESLint | Checks JS / Typescript lint | [`frontend/.eslintrc.js`](.frontend/.eslintrc.js) |
+| frontend | {{ 'Oxlint' if cookiecutter.volto_version >= '20' else 'ESLint' }} | Checks JS / Typescript lint | [`frontend/{{ '.oxlintrc.json' if cookiecutter.volto_version >= '20' else '.eslintrc.js' }}`](./frontend/{{ '.oxlintrc.json' if cookiecutter.volto_version >= '20' else '.eslintrc.js' }}) |
 | frontend | prettier | Check JS / Typescript formatting  | [`frontend/.prettierrc`](.frontend/.prettierrc) |
 | frontend | Stylelint | Check Styles (css, less, sass) formatting  | [`frontend/.stylelintrc`](.frontend/.stylelintrc) |
 
