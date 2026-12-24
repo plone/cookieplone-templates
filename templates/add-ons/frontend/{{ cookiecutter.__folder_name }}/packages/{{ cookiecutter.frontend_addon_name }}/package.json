@@ -45,6 +45,9 @@
 {%- else %}
     "@testing-library/react": "{{ versions.frontend_testing_library_react }}",
     "release-it": "{{ versions.frontend_release_it }}",
+{%- if cookiecutter.volto_version >= '20' %}
+    "vite": "catalog:",
+{%- endif %}
     "vitest": "catalog:"
 {%- endif %}
   }

@@ -90,3 +90,15 @@ def context_volto_19(annotate_context, cookieplone_root) -> dict:
 def cutter_result_volto_19(template_path, cookies_module, context_volto_19):
     """Cookiecutter result for a Volto 19 add-on."""
     return cookies_module.bake(extra_context=context_volto_19, template=template_path)
+
+
+@pytest.fixture(scope="session")
+def context_volto_20(context_volto_19) -> dict:
+    """Cookiecutter context for Volto 20."""
+    return {**context_volto_19, "volto_version": "20.0.0-alpha.0"}
+
+
+@pytest.fixture(scope="module")
+def cutter_result_volto_20(template_path, cookies_module, context_volto_20):
+    """Cookiecutter result for a Volto 20 add-on."""
+    return cookies_module.bake(extra_context=context_volto_20, template=template_path)

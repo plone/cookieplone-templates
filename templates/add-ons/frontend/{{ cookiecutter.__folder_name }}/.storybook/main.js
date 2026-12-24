@@ -13,6 +13,14 @@ const scssPlugin = require('razzle-plugin-scss');
 const createConfig = require('razzle/config/createConfigAsync.js');
 {%- endif %}
 const razzleConfig = require(path.join(projectRootPath, 'razzle.config.js'));
+{%- if cookiecutter.volto_version >= '20' %}
+
+// Storybook looks for its addons from this folder, but Volto installs them.
+const resolveFromVolto = (name) =>
+  path.dirname(
+    require.resolve(`${name}/package.json`, { paths: [projectRootPath] }),
+  );
+{%- endif %}
 
 const SVGLOADER = {
   test: /icons\/.*\.svg$/,
@@ -29,7 +37,9 @@ const SVGLOADER = {
             params: {
               overrides: {
                 convertPathData: false,
+{%- if cookiecutter.volto_version < '20' %}
                 removeViewBox: false,
+{%- endif %}
               },
             },
           },
@@ -71,9 +81,15 @@ module.exports = {
     '../packages/**/*.stories.@(js|jsx|ts|tsx)',
   ],
   addons: [
+{%- if cookiecutter.volto_version >= '20' %}
+    resolveFromVolto('@storybook/addon-links'),
+    resolveFromVolto('@storybook/addon-docs'),
+    resolveFromVolto('@storybook/addon-webpack5-compiler-babel'),
+{%- else %}
     '@storybook/addon-links',
     '@storybook/addon-essentials',
     '@storybook/addon-webpack5-compiler-babel',
+{%- endif %}
   ],
   framework: {
     name: '@storybook/react-webpack5',
@@ -164,7 +180,14 @@ module.exports = {
       .getAddons()
       .map((addon) => fs.realpathSync(addon.modulePath));
 
-    resultConfig.module.rules[13].exclude = (input) =>
+    // The position of the rule depends on the Storybook version
+    const babelRule = resultConfig.module.rules.find((rule) =>
+      []
+        .concat(rule.use ?? [])
+        .some((use) => use.loader?.includes('babel-loader')),
+    );
+
+    babelRule.exclude = (input) =>
       // exclude every input from node_modules except from @plone/volto
       /node_modules\/(?!(@plone\/volto)\/)/.test(input) &&
       // Storybook default exclusions
@@ -172,12 +195,14 @@ module.exports = {
       /storybook-stories\.js$/.test(input) &&
       // If input is in an addon, DON'T exclude it
       !addonPaths.some((p) => input.includes(p));
+{%- if cookiecutter.volto_version < '20' %}
 
-    resultConfig.module.rules[13].include = [
+    babelRule.include = [
       /preview\.jsx/,
-      ...resultConfig.module.rules[13].include,
+      ...babelRule.include,
       ...addonPaths,
     ];
+{%- endif %}
 
     const addonExtenders = registry.getAddonExtenders().map((m) => require(m));
 
