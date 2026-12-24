@@ -15,7 +15,9 @@ RUN --mount=type=cache,id=pnpm,target=/app/.pnpm-store,uid=1000 <<EOT
     export CI=true
     pnpm dlx mrs-developer missdev --no-config --fetch-https
     pnpm install --frozen-lockfile
+{%- if cookiecutter.volto_version < '20' %}
     pnpm build:deps
+{%- endif %}
     pnpm build
     # Remove devDependencies from node_modules/.pnpm before copying to runtime
     pnpm prune --prod

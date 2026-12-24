@@ -25,6 +25,7 @@ applyTo: "**/*.ts,**/*.tsx"
 - Always check [Volto documentation](https://6.docs.plone.org/volto/index.html) for best practices
 - Consider @plone/volto to be 18.x or later
 - Use `@plone/components` for common UI elements, and check the available components at the [Plone Components Storybook](https://plone-components.readthedocs.io/latest/?path=/docs/introduction--docs)
+- Volto 20 uses `@plone/components` 5, which has fewer components. For the ones it removed, such as `Modal`, `TextField`, `Select`, and `Tooltip`, use the component of the same name from `react-aria-components`
 - For typing information always refer to `@plone/types` package.
 - Use Volto's built-in components and utilities when possible
 

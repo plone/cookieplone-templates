@@ -12,10 +12,12 @@
   ],
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "start": "pnpm build:deps && VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto start",
+    "start": "{% if cookiecutter.volto_version < '20' %}pnpm build:deps && {% endif %}VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto start",
     "start:prod": "pnpm --filter @plone/volto start:prod",
-    "build": "pnpm build:deps && VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build",
+    "build": "{% if cookiecutter.volto_version < '20' %}pnpm build:deps && {% endif %}VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build",
+{%- if cookiecutter.volto_version < '20' %}
     "build:deps": "pnpm --filter @plone/registry --filter @plone/components build",
+{%- endif %}
     "i18n": "pnpm --filter volto-addon i18n",
     "test": "RAZZLE_JEST_CONFIG=$(pwd)/jest-addon.config.js pnpm --filter @plone/volto test --passWithNoTests",
 {%- if cookiecutter.volto_version >= '20' %}
@@ -33,12 +35,12 @@
     "release": "pnpm --filter volto-addon release",
     "release-major-alpha": "pnpm --filter volto-addon release-major-alpha",
     "release-alpha": "pnpm --filter volto-addon release-alpha",
-    "storybook": "pnpm build:deps && VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto storybook dev -p 6006 -c $(pwd)/.storybook",
-    "build-storybook": "pnpm build:deps && VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build-storybook -c $(pwd)/.storybook"
+    "storybook": "{% if cookiecutter.volto_version < '20' %}pnpm build:deps && {% endif %}VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto storybook dev -p 6006 -c $(pwd)/.storybook",
+    "build-storybook": "{% if cookiecutter.volto_version < '20' %}pnpm build:deps && {% endif %}VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build-storybook -c $(pwd)/.storybook"
   },
   "dependencies": {
     "@plone/volto": "workspace:*",
-    "@plone/registry": "workspace:*"
+    "@plone/registry": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}"
   },
   "devDependencies": {
     "mrs-developer": "^2.2.0"

@@ -27,7 +27,9 @@ module.exports = {
         map: [
           ['@plone/volto', `${coreLocation}/packages/volto/src`],
           ['@plone/volto-slate', `${coreLocation}/packages/volto-slate/src`],
+{%- if cookiecutter.volto_version < '20' %}
           ['@plone/registry', `${coreLocation}/packages/registry/src`],
+{%- endif %}
           [
             '{{ cookiecutter.__npm_package_name }}',
             './packages/{{ cookiecutter.frontend_addon_name }}/src',

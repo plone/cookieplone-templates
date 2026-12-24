@@ -1,0 +1,1 @@
+Updated the Volto templates for Volto 20, which installs `@plone/components`, `@plone/registry`, and `@plone/types` from npm: the packages come from Volto's catalog, and the `build-deps` target and the `build:deps` script are gone, because there's nothing left to build. Projects and add-ons for Volto 18 and 19 don't change. @sneridagh

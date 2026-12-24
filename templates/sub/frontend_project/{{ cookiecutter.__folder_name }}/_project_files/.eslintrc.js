@@ -21,7 +21,9 @@ module.exports = {
             '@plone/volto-slate',
             `${coreLocation}/core/packages/volto-slate/src`,
           ],
+{%- if cookiecutter.volto_version < '20' %}
           ['@plone/registry', `${coreLocation}/packages/registry/src`],
+{%- endif %}
         ],
         extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       },
