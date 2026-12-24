@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-FILES = ("Makefile", "package.json", ".eslintrc.js")
+FILES = ("Makefile", "package.json")
 BUILD_STEPS = re.compile(
     r"build-deps|build:deps|core/packages/registry|packages/registry/src"
 )

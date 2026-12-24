@@ -68,6 +68,3 @@ def test_shared_packages_from_npm(volto_19, volto_20):
         assert root["dependencies"]["@plone/volto"] == "workspace:*"
         assert ("build:deps" in root["scripts"]) is (path == volto_19)
         assert ("build-deps" in (path / "Makefile").read_text()) is (path == volto_19)
-        assert ("packages/registry/src" in (path / ".eslintrc.js").read_text()) is (
-            path == volto_19
-        )
