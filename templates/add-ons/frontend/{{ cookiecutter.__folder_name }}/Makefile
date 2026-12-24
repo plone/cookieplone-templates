@@ -44,7 +44,9 @@ install: ## Installs the add-on in a development environment
 	@echo "$(GREEN)Install$(RESET)"
 	pnpm dlx mrs-developer missdev --no-config --fetch-https
 	pnpm i
+{%- if cookiecutter.volto_version < '20' %}
 	make build-deps
+{%- endif %}
 
 VERSION ?= latest
 
@@ -66,6 +68,7 @@ start: ## Starts Volto, allowing reloading of the add-on during development
 .PHONY: build
 build: ## Build a production bundle for distribution of the project with the add-on
 	pnpm build
+{%- if cookiecutter.volto_version < '20' %}
 
 core/packages/registry/dist: $(shell find core/packages/registry/src -type f)
 	pnpm --filter @plone/registry build
@@ -75,6 +78,7 @@ core/packages/components/dist: $(shell find core/packages/components/src -type f
 
 .PHONY: build-deps
 build-deps: core/packages/registry/dist core/packages/components/dist ## Build dependencies
+{%- endif %}
 
 .PHONY: i18n
 i18n: ## Sync i18n

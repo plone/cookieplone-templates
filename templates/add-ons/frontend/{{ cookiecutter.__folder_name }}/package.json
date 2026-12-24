@@ -16,7 +16,9 @@
     "start": "VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto start",
     "start:prod": "pnpm --filter @plone/volto start:prod",
     "build": "VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build",
+{%- if cookiecutter.volto_version < '20' %}
     "build:deps": "pnpm --filter @plone/registry --filter @plone/components build",
+{%- endif %}
     "i18n": "pnpm --filter {{ cookiecutter.__npm_package_name }} i18n && VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto i18n",
 {%- if cookiecutter.__test_framework == 'jest' %}
     "test": "RAZZLE_JEST_CONFIG=$(pwd)/jest-addon.config.js pnpm --filter @plone/volto test -- --passWithNoTests",
@@ -38,7 +40,7 @@
   },
   "dependencies": {
     "@plone/volto": "workspace:*",
-    "@plone/registry": "workspace:*",
+    "@plone/registry": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
     "{{ cookiecutter.__npm_package_name }}": "workspace:*"
   },
   "devDependencies": {

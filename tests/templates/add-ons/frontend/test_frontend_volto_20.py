@@ -45,3 +45,29 @@ def test_storybook_11(volto_19, volto_20):
     assert "@storybook/addon-essentials" not in config_20
     assert "resolveFromVolto('@storybook/addon-docs')" in config_20
     assert "babelRule.include" not in config_20
+
+
+def test_shared_packages_from_npm(volto_19, volto_20):
+    """Volto 20 installs the packages shared with Aurora from npm.
+
+    There's nothing left to build in ``core`` before starting Volto.
+    """
+
+    def load(path):
+        root = json.loads((path / "package.json").read_text())
+        addon = json.loads(
+            (path / "packages" / "volto-addon" / "package.json").read_text()
+        )
+        return root, addon
+
+    for path, version in ((volto_19, "workspace:*"), (volto_20, "catalog:")):
+        root, addon = load(path)
+        assert root["dependencies"]["@plone/registry"] == version
+        assert addon["devDependencies"]["@plone/registry"] == version
+        assert addon["devDependencies"]["@plone/types"] == version
+        assert root["dependencies"]["@plone/volto"] == "workspace:*"
+        assert ("build:deps" in root["scripts"]) is (path == volto_19)
+        assert ("build-deps" in (path / "Makefile").read_text()) is (path == volto_19)
+        assert ("packages/registry/src" in (path / ".eslintrc.js").read_text()) is (
+            path == volto_19
+        )
