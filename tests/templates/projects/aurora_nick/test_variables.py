@@ -1,8 +1,8 @@
 ALLOWED_MISSING: list[str] = [
     "ansible_path",
     "backend_path",
-    "frontend_package_name",
     "frontend_linter",
+    "frontend_package_name",
     "frontend_path",
     "image_name_prefix",
     "node_version",
