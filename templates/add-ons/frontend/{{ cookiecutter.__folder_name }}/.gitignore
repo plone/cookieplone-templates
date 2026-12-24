@@ -4,6 +4,7 @@
 *~
 acceptance/cypress/videos/
 acceptance/node_modules
+playwright-report
 .storybook-build
 build
 /core

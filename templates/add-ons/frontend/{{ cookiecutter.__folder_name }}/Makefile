@@ -151,6 +151,21 @@ acceptance-backend-start: ## Start backend acceptance server
 .PHONY: ci-acceptance-backend-start
 ci-acceptance-backend-start: ## Start backend acceptance server in headless mode for CI
 	docker run -i --rm -p 55001:55001 $(DOCKER_IMAGE_ACCEPTANCE)
+{%- if cookiecutter.volto_version >= '20' %}
+
+.PHONY: acceptance-install
+acceptance-install: ## Install the browser that Playwright uses for the acceptance tests
+	pnpm exec playwright install --with-deps chromium
+
+.PHONY: acceptance-test
+acceptance-test: ## Start Playwright in interactive mode
+	API_PATH="$(API_PATH)" pnpm exec playwright test --ui
+
+.PHONY: ci-acceptance-test
+ci-acceptance-test: ## Run the Playwright tests in headless mode for CI
+	pnpm exec playwright install $${CI:+--with-deps} chromium
+	API_PATH="$(API_PATH)" pnpm exec playwright test
+{%- else %}
 
 .PHONY: acceptance-test
 acceptance-test: ## Start Cypress in interactive mode
@@ -159,3 +174,4 @@ acceptance-test: ## Start Cypress in interactive mode
 .PHONY: ci-acceptance-test
 ci-acceptance-test: ## Run cypress tests in headless mode for CI
 	pnpm --filter @plone/volto exec cypress run --config-file $(CURRENT_DIR)/cypress.config.js --config specPattern=$(CURRENT_DIR)'/cypress/tests/**/*.{js,jsx,ts,tsx}' --env API_PATH="$(API_PATH)"
+{%- endif %}

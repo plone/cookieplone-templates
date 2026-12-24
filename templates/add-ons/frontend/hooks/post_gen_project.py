@@ -4,6 +4,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 from cookieplone import generator
+from cookieplone.utils import files
 from cookieplone.utils.subtemplates import run_subtemplates
 
 context: OrderedDict = {{cookiecutter}}
@@ -27,6 +28,12 @@ def remove_conditional_files(context, output_dir):
         ).unlink()
     else:
         (output_dir / "jest-addon.config.js").unlink()
+
+    # Playwright replaces Cypress in Volto 20
+    if context["volto_version"] >= "20":
+        files.remove_files(output_dir, ["cypress", "cypress.config.js"])
+    else:
+        files.remove_files(output_dir, ["acceptance", "playwright.config.ts"])
 
     if context["volto_version"] < "19":
         (output_dir / ".pnpmfile.cjs").unlink()
