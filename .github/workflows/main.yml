@@ -12,7 +12,7 @@ on:
 
 env:
   node-version: 22.x
-  node-version-prerelease: 24.x
+  node-version-prerelease: 26.x
   python-version: "3.12"
 
 jobs:
