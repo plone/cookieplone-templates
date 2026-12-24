@@ -1,6 +1,8 @@
 {
   {%- if cookiecutter.frontend_path != '' %}
+  {%- if cookiecutter.frontend_linter != 'oxlint' %}
   "eslint.workingDirectories": ["{{ cookiecutter.__frontend_eslint_working_directories }}"],
+  {%- endif %}
   "stylelint.enable": true,
   "css.validate": false,
   "less.validate": false,

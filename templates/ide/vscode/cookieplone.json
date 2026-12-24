@@ -19,6 +19,13 @@
                 "default": "./",
                 "validator": ""
             },
+            "frontend_linter": {
+                "type": "string",
+                "title": "Frontend Linter",
+                "description": "Linter of the frontend codebase (`eslint` or `oxlint`).",
+                "default": "eslint",
+                "validator": ""
+            },
             "ansible_path": {
                 "type": "string",
                 "title": "Ansible Path",

@@ -216,6 +216,7 @@ def generate_ide_vscode(context: OrderedDict, output_dir: Path) -> Path:
     vscode_context = OrderedDict({
         "backend_path": "backend",
         "frontend_path": "frontend" if feature_headless else "",
+        "frontend_linter": "oxlint" if context["volto_version"] >= "20" else "eslint",
         "ansible_path": ansible_path,
         "__cookieplone_repository_path": context["__cookieplone_repository_path"],
     })

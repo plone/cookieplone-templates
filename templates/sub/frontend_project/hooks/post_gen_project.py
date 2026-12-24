@@ -43,6 +43,9 @@ SUBTEMPLATE_HANDLERS = {
 def cleanup(context, output_dir):
     """Remove references to volto-addon."""
     project_files_folder = output_dir / LOCAL_FILES_FOLDER_NAME
+    if context["volto_version"] >= "20":
+        # Oxlint replaces ESLint, and the add-on's configuration works as it is
+        (project_files_folder / ".eslintrc.js").unlink()
     project_files: list[Path] = list(project_files_folder.glob("*"))
     filenames = [path.name for path in project_files]
     # Remove old files

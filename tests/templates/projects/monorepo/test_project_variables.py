@@ -2,6 +2,7 @@ ALLOWED_MISSING = [
     "__frontend_package_name",
     "ansible_path",
     "backend_path",
+    "frontend_linter",
     "frontend_path",
     "has_cache",
     "has_deploy",

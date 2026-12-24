@@ -3,6 +3,7 @@ ALLOWED_MISSING = [
     "backend_path",
     "feature_headless",
     "frontend_addon_name",
+    "frontend_linter",
     "frontend_path",
     "has_docs",
     "initialize_ci",

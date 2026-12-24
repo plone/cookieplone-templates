@@ -165,7 +165,7 @@ make start
 
 ### Lint code
 
-Run ESlint, Prettier, and Stylelint in analyze mode.
+Run {{ 'Oxlint' if cookiecutter.volto_version >= '20' else 'ESlint' }}, Prettier, and Stylelint in analyze mode.
 
 ```shell
 make lint
@@ -173,7 +173,7 @@ make lint
 
 ### Format code
 
-Run ESlint, Prettier, and Stylelint in fix mode.
+Run {{ 'Oxlint' if cookiecutter.volto_version >= '20' else 'ESlint' }}, Prettier, and Stylelint in fix mode.
 
 ```shell
 make format

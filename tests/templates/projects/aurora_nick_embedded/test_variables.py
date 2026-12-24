@@ -1,6 +1,7 @@
 ALLOWED_MISSING: list[str] = [
     "ansible_path",
     "backend_path",
+    "frontend_linter",
     "frontend_path",
 ]
 ALLOWED_NOT_USED: list[str] = ["__generator_sha"]
