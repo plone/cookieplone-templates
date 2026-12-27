@@ -3,10 +3,10 @@ const fs = require('fs');
 const path = require('path');
 
 const projectRootPath = path.resolve('.');
-const lessPlugin = require('@plone/volto/webpack-plugins/webpack-less-plugin');
-const RelativeResolverPlugin = require('@plone/volto/webpack-plugins/webpack-relative-resolver');
+const lessPlugin = require('@plone/volto/webpack-plugins/webpack-less-plugin{{ '.js' if cookiecutter.volto_version >= '20' else '' }}');
+const RelativeResolverPlugin = require('@plone/volto/webpack-plugins/webpack-relative-resolver{{ '.js' if cookiecutter.volto_version >= '20' else '' }}');
 {%- if cookiecutter.volto_version >= '19' %}
-const scssPlugin = require('@plone/volto/webpack-plugins/webpack-scss-plugin');
+const scssPlugin = require('@plone/volto/webpack-plugins/webpack-scss-plugin{{ '.js' if cookiecutter.volto_version >= '20' else '' }}');
 const createConfig = require('@plone/razzle/config/createConfigAsync.js');
 {%- else %}
 const scssPlugin = require('razzle-plugin-scss');
@@ -20,16 +20,30 @@ const resolveFromVolto = (name) =>
   path.dirname(
     require.resolve(`${name}/package.json`, { paths: [projectRootPath] }),
   );
+
+// The loaders are dependencies of Volto, not of this project.
+const voltoLoader = (name) =>
+  require.resolve(name, {
+    paths: [path.dirname(require.resolve('@plone/volto/package.json'))],
+  });
 {%- endif %}
 
 const SVGLOADER = {
   test: /icons\/.*\.svg$/,
   use: [
     {
+{%- if cookiecutter.volto_version >= '20' %}
+      loader: voltoLoader('svg-loader'),
+{%- else %}
       loader: 'svg-loader',
+{%- endif %}
     },
     {
+{%- if cookiecutter.volto_version >= '20' %}
+      loader: voltoLoader('svgo-loader'),
+{%- else %}
       loader: 'svgo-loader',
+{%- endif %}
       options: {
         plugins: [
           {

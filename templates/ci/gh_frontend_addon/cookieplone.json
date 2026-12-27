@@ -19,6 +19,13 @@
                 "validator": "",
                 "format": "computed"
             },
+            "volto_version": {
+                "type": "string",
+                "title": "Volto Version",
+                "default": "19.0.0",
+                "validator": "",
+                "format": "computed"
+            },
             "__folder_name": {
                 "type": "string",
                 "title": "__folder_name",

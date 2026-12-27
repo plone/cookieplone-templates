@@ -1,5 +1,6 @@
 """Post generation hook."""
 
+import json
 from collections import OrderedDict
 from pathlib import Path
 
@@ -16,6 +17,8 @@ DOCUMENTATION_STARTER_REMOVE = [
 ]
 
 TEMPLATES_FOLDER = "templates"
+
+LIGHT_APP_FILES = ["babel.config.js", "razzle.config.js", "public", "src"]
 
 
 def remove_conditional_files(context, output_dir):
@@ -34,6 +37,28 @@ def remove_conditional_files(context, output_dir):
         files.remove_files(output_dir, ["cypress", "cypress.config.js"])
     else:
         files.remove_files(output_dir, ["acceptance", "playwright.config.ts"])
+
+    # Volto 20 projects are a light app on the released packages, with Volto in
+    # core/ as an option. Older versions are built from a core/ checkout.
+    if context["volto_version"] >= "20":
+        # Only repoplone's record of the Volto version: `mrs-developer`, used for
+        # other add-ons, must not check out core/ and switch the overlay on.
+        mrs_developer = output_dir / "mrs.developer.json"
+        data = json.loads(mrs_developer.read_text())
+        data["core"]["develop"] = False
+        mrs_developer.write_text(json.dumps(data, indent=2) + "\n")
+
+        # The types of the released @plone/volto need no path into core/
+        tsconfig = (
+            output_dir / "packages" / context["frontend_addon_name"] / "tsconfig.json"
+        )
+        lines = tsconfig.read_text().splitlines(keepends=True)
+        tsconfig.write_text(
+            "".join(line for line in lines if '"@plone/volto/*"' not in line)
+        )
+
+    if context["volto_version"] < "20":
+        files.remove_files(output_dir, LIGHT_APP_FILES)
 
     if context["volto_version"] < "19":
         (output_dir / ".pnpmfile.cjs").unlink()
@@ -65,6 +90,7 @@ def generate_ci_gh_frontend_addon(context, output_dir):
     ci_context = OrderedDict({
         "npm_package_name": context["__npm_package_name"],
         "node_version": context["__node_version"],
+        "volto_version": context["volto_version"],
         "__cookieplone_repository_path": context["__cookieplone_repository_path"],
     })
     generator.generate_subtemplate(

@@ -105,6 +105,31 @@ For this reason, it only works with pnpm and Volto 18 (currently in alpha).
     ```shell
     make install
     ```
+{%- if cookiecutter.volto_version >= '20' %}
+
+### Volto core
+
+This project is an app on the released Volto packages: `make install` doesn't
+check out Volto. The version of Volto is the one of `@plone/pnpm-plugin-volto` in the
+`configDependencies` of `pnpm-workspace.yaml`. Change it with:
+
+```shell
+make update-volto VERSION=<version>
+```
+
+To fix something in Volto from this project, check it out in `core/`, and the
+app uses it instead of the released packages:
+
+```shell
+make core
+make start
+```
+
+`make remove-core` goes back to the released packages. `CORE_BRANCH` and
+`CORE_REPOSITORY` choose what to check out. `mrs.developer.json` only records
+the Volto version for `repoplone`. Its `core` entry has `"develop": false`, so
+`mrs-developer` doesn't check it out; use `make core` for that.
+{%- endif %}
 
 
 ### Make convenience commands

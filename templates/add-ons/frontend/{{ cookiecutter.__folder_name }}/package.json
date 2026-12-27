@@ -13,13 +13,23 @@
   ],
   "scripts": {
     "preinstall": "npx only-allow pnpm",
+{%- if cookiecutter.volto_version >= '20' %}
+    "start": "razzle start",
+    "start:prod": "NODE_ENV=production node build/server.js",
+    "build": "razzle build --noninteractive",
+{%- else %}
     "start": "VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto start",
     "start:prod": "pnpm --filter @plone/volto start:prod",
     "build": "VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build",
+{%- endif %}
 {%- if cookiecutter.volto_version < '20' %}
     "build:deps": "pnpm --filter @plone/registry --filter @plone/components build",
 {%- endif %}
+{%- if cookiecutter.volto_version >= '20' %}
+    "i18n": "pnpm --filter {{ cookiecutter.__npm_package_name }} i18n && i18n",
+{%- else %}
     "i18n": "pnpm --filter {{ cookiecutter.__npm_package_name }} i18n && VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto i18n",
+{%- endif %}
 {%- if cookiecutter.__test_framework == 'jest' %}
     "test": "RAZZLE_JEST_CONFIG=$(pwd)/jest-addon.config.js pnpm --filter @plone/volto test -- --passWithNoTests",
 {%- else %}
@@ -40,20 +50,53 @@
     "release": "pnpm --filter {{ cookiecutter.__npm_package_name }} release",
     "release-major-alpha": "pnpm --filter {{ cookiecutter.__npm_package_name }} release-major-alpha",
     "release-alpha": "pnpm --filter {{ cookiecutter.__npm_package_name }} release-alpha",
+{%- if cookiecutter.volto_version >= '20' %}
+    "storybook": "storybook dev -p 6006",
+    "storybook-build": "storybook build"
+{%- else %}
     "storybook": "VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto storybook dev -p 6006 -c $(pwd)/.storybook",
     "storybook-build": "VOLTOCONFIG=$(pwd)/volto.config.js pnpm --filter @plone/volto build-storybook -c $(pwd)/.storybook"
+{%- endif %}
   },
   "dependencies": {
-    "@plone/volto": "workspace:*",
+    "@plone/volto": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
     "@plone/registry": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
+{%- if cookiecutter.volto_version >= '20' %}
+    "react": "catalog:",
+    "react-dom": "catalog:",
+{%- endif %}
     "{{ cookiecutter.__npm_package_name }}": "workspace:*"
   },
   "devDependencies": {
 {%- if cookiecutter.volto_version >= '20' %}
     "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:",
-{%- endif %}
+    "@plone/razzle": "catalog:",
+    "@plone/scripts": "catalog:",
+    "@storybook/addon-docs": "catalog:",
+    "@storybook/addon-links": "catalog:",
+    "@storybook/addon-webpack5-compiler-babel": "catalog:",
+    "@storybook/react": "catalog:",
+    "@storybook/react-webpack5": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "jsdom": "catalog:",
+    "oxlint": "catalog:",
+    "prettier": "catalog:",
+    "react-test-renderer": "catalog:",
+    "storybook": "catalog:",
+    "stylelint": "catalog:",
+    "stylelint-config-idiomatic-order": "catalog:",
+    "stylelint-prettier": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+{%- else %}
     "mrs-developer": "{{ versions.frontend_mrs_developer }}"
+{%- endif %}
   },
 {%- if cookiecutter.volto_version < '19' %}
   "pnpm": {
@@ -61,6 +104,11 @@
       "@pmmmwh/react-refresh-webpack-plugin": "^0.5.15",
       "react-refresh": "^0.14.2"
     }
+  },
+{%- endif %}
+{%- if cookiecutter.volto_version >= '20' %}
+  "engines": {
+    "node": "^24 || ^26"
   },
 {%- endif %}
   "packageManager": "pnpm@{{ cookiecutter.__version_pnpm }}"

@@ -4,6 +4,10 @@ build
 cache
 {%- if cookiecutter.volto_version < '20' %}
 cypress
+{%- else %}
+core
+**/node_modules
+playwright-report
 {%- endif %}
 Dockerfile
 node_modules

@@ -42,6 +42,37 @@ clean: ## Clean environment
 .PHONY: install
 install: ## Installs the add-on in a development environment
 	@echo "$(GREEN)Install$(RESET)"
+{%- if cookiecutter.volto_version >= '20' %}
+	pnpm install
+
+# Volto core overlay
+
+CORE_REPOSITORY ?= https://github.com/plone/volto.git
+CORE_BRANCH ?= volto20
+
+.PHONY: core
+core: ## Check out Volto in core/, and develop against it instead of the released packages
+	@echo "$(GREEN)Check out Volto $(CORE_BRANCH) in core/$(RESET)"
+	test -d core || git clone --filter=blob:none --branch $(CORE_BRANCH) $(CORE_REPOSITORY) core
+	pnpm install
+
+.PHONY: remove-core
+remove-core: ## Remove the core/ checkout, and use the released packages again
+	rm -rf core
+	pnpm install
+
+VERSION ?= latest
+
+.PHONY: update-volto
+update-volto: ## Update Volto to VERSION, the latest release by default
+	version="$(VERSION)"; \
+	if [ "$$version" = "latest" ]; then version=$$(pnpm view @plone/volto version); fi; \
+	echo "$(GREEN)==> Updating Volto to $$version$(RESET)"; \
+	# repoplone reads the project's Volto version from mrs.developer.json
+	node -e 'const fs = require("fs"); const file = "mrs.developer.json"; const data = JSON.parse(fs.readFileSync(file, "utf8")); data.core.tag = process.argv[1]; fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");' "$$version"
+	pnpm add --config "@plone/pnpm-plugin-volto@^$$version"
+	pnpm install
+{%- else %}
 	pnpm dlx mrs-developer missdev --no-config --fetch-https
 	pnpm i
 {%- if cookiecutter.volto_version < '20' %}
@@ -60,6 +91,7 @@ update-volto: ## Update Volto to VERSION, the latest release by default, and @pl
 	pnpm add --config "@plone/pnpm-plugin-volto@^$$version"
 {%- endif %}
 	make install
+{%- endif %}
 
 .PHONY: start
 start: ## Starts Volto, allowing reloading of the add-on during development
@@ -115,7 +147,11 @@ test: ## Run unit tests
 .PHONY: ci-test
 ci-test: ## Run unit tests in CI
 	# Unit Tests need the i18n to be built
+{%- if cookiecutter.volto_version >= '20' %}
+	pnpm i18n
+{%- else %}
 	VOLTOCONFIG=$(CURRENT_DIR)/volto.config.js pnpm --filter @plone/volto i18n
+{%- endif %}
 {%- if cookiecutter.__test_framework == 'jest' %}
 	CI=1 RAZZLE_JEST_CONFIG=$(CURRENT_DIR)/jest-addon.config.js pnpm run --filter @plone/volto test --passWithNoTests
 {%- else %}

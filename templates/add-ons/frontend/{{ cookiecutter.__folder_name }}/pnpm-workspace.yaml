@@ -1,16 +1,48 @@
 packages:
   # all packages in direct subdirs of packages/
+{%- if cookiecutter.volto_version >= '20' %}
+  - 'packages/*'
+  # Support for external packages in another repos
+  - 'packages/**/packages/*'
+  # The packages of a Volto checkout in `core/`, if any: see `.pnpmfile.cjs`
+  - 'core/packages/*'
+  - '!core/packages/coresandbox'
+{%- else %}
   - 'core/packages/*'
   - 'packages/*'
   - 'packages/**/packages/*'
-{%- if cookiecutter.volto_version >= '19' %}
+{%- endif %}
+{%- if cookiecutter.volto_version >= '20' %}
+
+# The Volto release of this project. `@plone/pnpm-plugin-volto` holds the pnpm
+# settings shared by all Volto projects, and the release's catalog, which
+# `.pnpmfile.cjs` loads: the versions of `@plone/volto`, the other `@plone/*`
+# packages and the tools that go with them. The packages use them with
+# `catalog:`. To upgrade:
+#
+#   make update-volto
+#
+# Add a `catalog` here to add versions, or to change one of Volto's.
+# See https://pnpm.io/config-dependencies and https://pnpm.io/catalogs
+configDependencies:
+  '@plone/pnpm-plugin-volto': ^{{ cookiecutter.__version_plone_volto }}
+
+# pnpm waits a day before it installs a new release (`minimumReleaseAge`).
+# Install a Volto release, and the `@plone/*` packages that go with it, as soon
+# as it's out.
+minimumReleaseAgeExclude:
+  - '@plone/*'
+
+publicHoistPattern:
+  - '*playwright*'
+{%- elif cookiecutter.volto_version >= '19' %}
 
 # Gets the pnpm settings shared by all Volto projects and add-ons:
 # `overrides`, `allowBuilds` and `publicHoistPattern`.
 # See https://www.npmjs.com/package/@plone/pnpm-plugin-volto
 # Your own settings in this file win over the shared ones.
 configDependencies:
-  '@plone/pnpm-plugin-volto': {{ '^20.0.0-alpha.0' if cookiecutter.volto_version >= '20' else '^19.9.0' }}
+  '@plone/pnpm-plugin-volto': ^19.9.0
 
 # pnpm doesn't install versions published less than a day ago.
 # The shared settings can carry security fixes, so get them as soon as they're released.
