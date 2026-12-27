@@ -1,6 +1,6 @@
 {
   "plugins": {
-    "../../core/packages/scripts/prepublish.js": {}
+    "{{ './node_modules/@plone/scripts/prepublish.js' if cookiecutter.volto_version >= '20' else '../../core/packages/scripts/prepublish.js' }}": {}
   },
   "hooks": {
     "after:bump": [

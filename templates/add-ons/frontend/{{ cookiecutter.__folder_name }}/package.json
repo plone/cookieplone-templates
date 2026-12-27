@@ -106,5 +106,10 @@
     }
   },
 {%- endif %}
+{%- if cookiecutter.volto_version >= '20' %}
+  "engines": {
+    "node": "^24 || ^26"
+  },
+{%- endif %}
   "packageManager": "pnpm@{{ cookiecutter.__version_pnpm }}"
 }

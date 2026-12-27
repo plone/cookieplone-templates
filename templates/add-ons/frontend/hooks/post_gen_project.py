@@ -90,6 +90,7 @@ def generate_ci_gh_frontend_addon(context, output_dir):
     ci_context = OrderedDict({
         "npm_package_name": context["__npm_package_name"],
         "node_version": context["__node_version"],
+        "volto_version": context["volto_version"],
         "__cookieplone_repository_path": context["__cookieplone_repository_path"],
     })
     generator.generate_subtemplate(
