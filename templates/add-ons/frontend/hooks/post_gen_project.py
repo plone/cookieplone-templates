@@ -17,6 +17,8 @@ DOCUMENTATION_STARTER_REMOVE = [
 
 TEMPLATES_FOLDER = "templates"
 
+LIGHT_APP_FILES = ["babel.config.js", "razzle.config.js", "public", "src"]
+
 
 def remove_conditional_files(context, output_dir):
     if context["__test_framework"] == "jest":
@@ -34,6 +36,13 @@ def remove_conditional_files(context, output_dir):
         files.remove_files(output_dir, ["cypress", "cypress.config.js"])
     else:
         files.remove_files(output_dir, ["acceptance", "playwright.config.ts"])
+
+    # Volto 20 projects are a light app on the released packages, with Volto in
+    # core/ as an option. Older versions are built from a core/ checkout.
+    # mrs.developer.json stays in both: in a light app nothing checks it out,
+    # but repoplone reads the project's Volto version from it.
+    if context["volto_version"] < "20":
+        files.remove_files(output_dir, LIGHT_APP_FILES)
 
     if context["volto_version"] < "19":
         (output_dir / ".pnpmfile.cjs").unlink()
