@@ -127,7 +127,8 @@ make start
 
 `make remove-core` goes back to the released packages. `CORE_BRANCH` and
 `CORE_REPOSITORY` choose what to check out. `mrs.developer.json` only records
-the Volto version for `repoplone`; nothing checks it out.
+the Volto version for `repoplone`. Its `core` entry has `"develop": false`, so
+`mrs-developer` doesn't check it out; use `make core` for that.
 {%- endif %}
 
 

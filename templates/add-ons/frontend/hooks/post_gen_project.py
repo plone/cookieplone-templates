@@ -1,5 +1,6 @@
 """Post generation hook."""
 
+import json
 from collections import OrderedDict
 from pathlib import Path
 
@@ -39,9 +40,14 @@ def remove_conditional_files(context, output_dir):
 
     # Volto 20 projects are a light app on the released packages, with Volto in
     # core/ as an option. Older versions are built from a core/ checkout.
-    # mrs.developer.json stays in both: in a light app nothing checks it out,
-    # but repoplone reads the project's Volto version from it.
     if context["volto_version"] >= "20":
+        # Only repoplone's record of the Volto version: `mrs-developer`, used for
+        # other add-ons, must not check out core/ and switch the overlay on.
+        mrs_developer = output_dir / "mrs.developer.json"
+        data = json.loads(mrs_developer.read_text())
+        data["core"]["develop"] = False
+        mrs_developer.write_text(json.dumps(data, indent=2) + "\n")
+
         # The types of the released @plone/volto need no path into core/
         tsconfig = (
             output_dir / "packages" / context["frontend_addon_name"] / "tsconfig.json"
