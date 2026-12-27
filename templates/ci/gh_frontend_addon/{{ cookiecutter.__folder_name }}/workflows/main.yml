@@ -35,8 +35,8 @@ jobs:
 
 {%- if cookiecutter.volto_version >= '20' %}
 
-  # plone/meta's frontend-acceptance workflow runs Cypress from a core/
-  # checkout, which a light app doesn't have
+  # plone/meta's frontend-acceptance workflow needs a core/ checkout, which a
+  # light app doesn't have
   acceptance:
     name: "Run acceptance tests"
     runs-on: ubuntu-latest
