@@ -70,7 +70,7 @@ update-volto: ## Update Volto to VERSION, the latest release by default
 	echo "$(GREEN)==> Updating Volto to $$version$(RESET)"; \
 	# repoplone reads the project's Volto version from mrs.developer.json
 	node -e 'const fs = require("fs"); const file = "mrs.developer.json"; const data = JSON.parse(fs.readFileSync(file, "utf8")); data.core.tag = process.argv[1]; fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");' "$$version"
-	pnpm add --config "@plone/volto@$$version"
+	pnpm add --config "@plone/pnpm-plugin-volto@^$$version"
 	pnpm install
 {%- else %}
 	pnpm dlx mrs-developer missdev --no-config --fetch-https

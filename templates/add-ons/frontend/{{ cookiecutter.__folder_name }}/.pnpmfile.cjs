@@ -1,7 +1,7 @@
 {%- if cookiecutter.volto_version >= '20' -%}
 // The pnpm catalog of Volto: the versions of the `@plone/*` packages and the
-// tools that go with the version of `@plone/volto` in the `configDependencies`
-// of `pnpm-workspace.yaml`. pnpm installs config dependencies before it loads
+// tools that go with the version of `@plone/pnpm-plugin-volto` in the
+// `configDependencies` of `pnpm-workspace.yaml`. pnpm installs config dependencies before it loads
 // this file. A version in the `catalog` of `pnpm-workspace.yaml` wins over the
 // one of Volto.
 //
@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const volto = require('./node_modules/.pnpm-config/@plone/volto/pnpmfile.cjs');
+const volto = require('./node_modules/.pnpm-config/@plone/pnpm-plugin-volto/catalog.cjs');
 
 const coreDir = path.join(__dirname, 'core');
 const corePackagesDir = path.join(coreDir, 'packages');

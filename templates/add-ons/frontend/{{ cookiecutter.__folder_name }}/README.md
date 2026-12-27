@@ -110,7 +110,7 @@ For this reason, it only works with pnpm and Volto 18 (currently in alpha).
 ### Volto core
 
 This project is an app on the released Volto packages: `make install` doesn't
-check out Volto. The version of Volto is the one of `@plone/volto` in the
+check out Volto. The version of Volto is the one of `@plone/pnpm-plugin-volto` in the
 `configDependencies` of `pnpm-workspace.yaml`. Change it with:
 
 ```shell

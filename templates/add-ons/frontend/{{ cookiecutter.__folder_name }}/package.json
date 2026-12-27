@@ -61,6 +61,10 @@
   "dependencies": {
     "@plone/volto": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
     "@plone/registry": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
+{%- if cookiecutter.volto_version >= '20' %}
+    "react": "catalog:",
+    "react-dom": "catalog:",
+{%- endif %}
     "{{ cookiecutter.__npm_package_name }}": "workspace:*"
   },
   "devDependencies": {
@@ -74,7 +78,14 @@
     "@storybook/addon-webpack5-compiler-babel": "catalog:",
     "@storybook/react": "catalog:",
     "@storybook/react-webpack5": "catalog:",
-    "storybook": "catalog:"
+    "oxlint": "catalog:",
+    "prettier": "catalog:",
+    "storybook": "catalog:",
+    "stylelint": "catalog:",
+    "stylelint-config-idiomatic-order": "catalog:",
+    "stylelint-prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
 {%- else %}
     "mrs-developer": "{{ versions.frontend_mrs_developer }}"
 {%- endif %}
