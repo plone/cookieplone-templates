@@ -20,16 +20,30 @@ const resolveFromVolto = (name) =>
   path.dirname(
     require.resolve(`${name}/package.json`, { paths: [projectRootPath] }),
   );
+
+// The loaders are dependencies of Volto, not of this project.
+const voltoLoader = (name) =>
+  require.resolve(name, {
+    paths: [path.dirname(require.resolve('@plone/volto/package.json'))],
+  });
 {%- endif %}
 
 const SVGLOADER = {
   test: /icons\/.*\.svg$/,
   use: [
     {
+{%- if cookiecutter.volto_version >= '20' %}
+      loader: voltoLoader('svg-loader'),
+{%- else %}
       loader: 'svg-loader',
+{%- endif %}
     },
     {
+{%- if cookiecutter.volto_version >= '20' %}
+      loader: voltoLoader('svgo-loader'),
+{%- else %}
       loader: 'svgo-loader',
+{%- endif %}
       options: {
         plugins: [
           {

@@ -43,4 +43,4 @@ def test_oxlint_extends_volto(cutter_result_volto_20):
     """The configuration extends the one of Volto."""
     path = cutter_result_volto_20.project_path / ".oxlintrc.json"
     config = json.loads(path.read_text())
-    assert config["extends"] == ["./core/packages/volto/oxlint.base.json"]
+    assert config["extends"] == ["./node_modules/@plone/volto/oxlint.base.json"]

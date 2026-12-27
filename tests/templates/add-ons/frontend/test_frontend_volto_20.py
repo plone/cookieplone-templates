@@ -65,6 +65,6 @@ def test_shared_packages_from_npm(volto_19, volto_20):
         assert root["dependencies"]["@plone/registry"] == version
         assert addon["devDependencies"]["@plone/registry"] == version
         assert addon["devDependencies"]["@plone/types"] == version
-        assert root["dependencies"]["@plone/volto"] == "workspace:*"
+        assert root["dependencies"]["@plone/volto"] == version
         assert ("build:deps" in root["scripts"]) is (path == volto_19)
         assert ("build-deps" in (path / "Makefile").read_text()) is (path == volto_19)

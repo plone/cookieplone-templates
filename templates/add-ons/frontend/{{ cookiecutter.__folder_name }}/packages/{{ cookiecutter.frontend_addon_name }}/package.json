@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@plone/registry": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
-    "@plone/scripts": "workspace:*",
+    "@plone/scripts": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
     "@plone/types": "{{ 'catalog:' if cookiecutter.volto_version >= '20' else 'workspace:*' }}",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",

@@ -41,6 +41,16 @@ def remove_conditional_files(context, output_dir):
     # core/ as an option. Older versions are built from a core/ checkout.
     # mrs.developer.json stays in both: in a light app nothing checks it out,
     # but repoplone reads the project's Volto version from it.
+    if context["volto_version"] >= "20":
+        # The types of the released @plone/volto need no path into core/
+        tsconfig = (
+            output_dir / "packages" / context["frontend_addon_name"] / "tsconfig.json"
+        )
+        lines = tsconfig.read_text().splitlines(keepends=True)
+        tsconfig.write_text(
+            "".join(line for line in lines if '"@plone/volto/*"' not in line)
+        )
+
     if context["volto_version"] < "20":
         files.remove_files(output_dir, LIGHT_APP_FILES)
 

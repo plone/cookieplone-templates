@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import voltoVitestConfig from '@plone/volto/vitest.config.mjs';
+{%- if cookiecutter.volto_version < '20' %}
 import path from 'path';
+{%- endif %}
 
 export default defineConfig({
   ...voltoVitestConfig,
