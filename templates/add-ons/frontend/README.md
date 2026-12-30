@@ -67,7 +67,7 @@ The table below describes the options you can customize using the [Cookiecutter 
 | `volto_version`       | Volto version to be used.                                                        | `18.10.0`                               |
 
 Cookieplone reads `packageManager` from the `package.json` at the selected Volto release tag and pins that pnpm version in the generated workspace.
-If the tag is unavailable or does not specify pnpm, Cookieplone uses `frontend_pnpm` from `cookieplone-config.json` (`frontend_pnpm_legacy` for Volto versions before 19).
+If the tag is unavailable or does not specify pnpm, Cookieplone uses the configured fallback from `cookieplone-config.json`: `frontend_pnpm_legacy` before Volto 19, `frontend_pnpm_volto_19_legacy` before Volto 19.9.0, or `frontend_pnpm` for later releases.
 
 
 ## Code quality assurance 🧐

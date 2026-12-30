@@ -147,7 +147,7 @@ def test_release_it_settings(cutter_result):
 def cutter_result_volto_19(template_path, cookies_module, context):
     """Cookiecutter result for Volto 19."""
     return cookies_module.bake(
-        extra_context={**context, "volto_version": "19.7.0"},
+        extra_context={**context, "volto_version": "19.9.0"},
         template=template_path,
     )
 
@@ -189,6 +189,46 @@ def test_pnpm_override_for_volto_19_9_0_issue491(
     assert result.exception is None
     package = json.loads((result.project_path / "package.json").read_text())
     assert package["packageManager"] == f"pnpm@{expected_pnpm}"
+
+
+@pytest.mark.parametrize(
+    "volto_version,legacy",
+    [
+        ("18.10.0", True),
+        ("19.8.0", True),
+        ("19.9.0-alpha.1", True),
+        ("19.9.0", False),
+        ("19.10.0", False),
+        ("20.0.0", False),
+    ],
+)
+def test_pnpm_settings_follow_volto_version(
+    cookies, template_path, context, volto_version, legacy
+):
+    result = cookies.bake(
+        extra_context={
+            **context,
+            "volto_version": volto_version,
+            "initialize_ci": False,
+            "initialize_documentation": False,
+        },
+        template=template_path,
+    )
+    assert result.exception is None
+    project = result.project_path
+    package = json.loads((project / "package.json").read_text())
+    workspace = yaml.safe_load((project / "pnpm-workspace.yaml").read_text())
+    npmrc = (project / ".npmrc").read_text()
+    makefile = (project / "Makefile").read_text()
+    assert ("pnpm" in package) is legacy
+    if legacy:
+        assert "ignoredBuiltDependencies" not in package["pnpm"]
+        assert "onlyBuiltDependencies" not in package["pnpm"]
+    assert ("public-hoist-pattern[]=*eslint*" in npmrc) is legacy
+    assert ("configDependencies" in workspace) is not legacy
+    assert ('pnpm add --config "@plone/pnpm-plugin-volto@^$$version"' in makefile) is (
+        not legacy
+    )
 
 
 def test_pnpm_9_configuration(cutter_result):

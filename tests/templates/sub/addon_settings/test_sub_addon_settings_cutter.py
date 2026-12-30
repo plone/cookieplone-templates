@@ -91,3 +91,19 @@ def test_frontend_dockerfile_installs_pnpm_of_package_json_issue491(cutter_resul
     content = (cutter_result.project_path / "frontend/Dockerfile").read_text()
     assert "CI=1 corepack install" in content
     assert "corepack prepare" not in content
+
+
+@pytest.mark.parametrize(
+    "volto_version,plugin",
+    [("19.8.0", False), ("19.9.0", True), ("19.10.0", True)],
+)
+def test_frontend_makefile_uses_plugin_at_volto_19_9(
+    cookies, template_path, context, volto_version, plugin
+):
+    result = cookies.bake(
+        extra_context={**context, "volto_version": volto_version},
+        template=template_path,
+    )
+    assert result.exception is None
+    content = (result.project_path / "frontend/Makefile").read_text()
+    assert ("pnpm add --config" in content) is plugin

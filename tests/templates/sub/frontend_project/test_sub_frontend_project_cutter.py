@@ -69,7 +69,9 @@ def test_project_reuses_addon_package_manager_issue491(
     volto_package_json.assert_called_once()
     package = json.loads((result.project_path / "package.json").read_text())
     assert package["packageManager"] == volto_release.package_manager
-    if volto_release.version.startswith("18."):
+    if volto_release.version.startswith(("18.", "19.0.")):
         assert package["pnpm"]["overrides"]["react-refresh"] == "^0.14.2"
     else:
         assert "pnpm" not in package
+    makefile = (result.project_path / "Makefile").read_text()
+    assert ("pnpm add --config" in makefile) is volto_release.version.startswith("20.")

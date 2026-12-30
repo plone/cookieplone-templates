@@ -3,7 +3,7 @@ packages:
   - 'core/packages/*'
   - 'packages/*'
   - 'packages/**/packages/*'
-{%- if cookiecutter.volto_version >= '19' %}
+{%- if ((cookiecutter.volto_version.split('-')[0].split('.') | map('int') | list), '-' not in cookiecutter.volto_version) >= ([19, 9, 0], true) %}
 
 # Gets the pnpm settings shared by all Volto projects and add-ons:
 # `overrides`, `allowBuilds` and `publicHoistPattern`.

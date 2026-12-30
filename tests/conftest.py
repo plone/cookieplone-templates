@@ -181,8 +181,8 @@ class VoltoRelease:
 # Even two releases of the same major can declare different pnpm versions.
 VOLTO_RELEASES = [
     VoltoRelease("18.10.0", "pnpm@9.99.0", "frontend_pnpm_legacy"),
-    VoltoRelease("19.0.0-alpha.1", "pnpm@9.98.0", "frontend_pnpm"),
-    VoltoRelease("19.0.0", "pnpm@10.99.0", "frontend_pnpm"),
+    VoltoRelease("19.0.0-alpha.1", "pnpm@9.98.0", "frontend_pnpm_volto_19_legacy"),
+    VoltoRelease("19.0.0", "pnpm@10.99.0", "frontend_pnpm_volto_19_legacy"),
     VoltoRelease("20.0.0", "pnpm@12.99.0", "frontend_pnpm"),
 ]
 
