@@ -33,5 +33,7 @@ COPY --from=builder /app/ /app/
 RUN <<EOT
     set -e
     CI=1 npm i -g corepack@latest && corepack enable pnpm
-    CI=1 corepack prepare pnpm@{{ cookiecutter.__version_pnpm }} --activate
+    # Cache the pnpm declared by the packageManager of /app/package.json, the
+    # one that runs the project, so the image never has to download it.
+    CI=1 corepack install
 EOT

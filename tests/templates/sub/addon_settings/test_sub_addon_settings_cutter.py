@@ -80,3 +80,14 @@ def test_frontend_dockerfile_prunes_dev_dependencies(cutter_result):
     content = path.read_text()
     assert "pnpm prune --prod" in content
     assert "CI=1 pnpm install --prod" not in content
+
+
+def test_frontend_dockerfile_installs_pnpm_of_package_json_issue491(cutter_result):
+    """Test frontend/Dockerfile caches the pnpm of the frontend's package.json (#491).
+
+    The version is not repeated in the Dockerfile, so it is always the one of the
+    ``packageManager`` that runs the add-on in the image.
+    """
+    content = (cutter_result.project_path / "frontend/Dockerfile").read_text()
+    assert "CI=1 corepack install" in content
+    assert "corepack prepare" not in content

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import requests
 
 
 @pytest.fixture(scope="module")
@@ -125,3 +126,68 @@ def test_vitest_version_from_volto_catalog(
     config = load_config(package_path)
     result = traverse(config, "devDependencies/'vitest'")
     assert result == "catalog:"
+
+
+@pytest.fixture
+def generate_package_manager(
+    cookies, template_path, context, load_config, volto_release, volto_package_json
+):
+    """Generate the add-on after the test has configured the tag's response."""
+
+    def generate():
+        result = cookies.bake(
+            extra_context={
+                **context,
+                "volto_version": volto_release.version,
+                "initialize_ci": False,
+                "initialize_documentation": False,
+            },
+            template=template_path,
+        )
+        assert result.exception is None
+        volto_package_json.assert_called_once()
+        return load_config(result.project_path)["packageManager"]
+
+    return generate
+
+
+def test_package_manager_is_declared_by_volto_release_issue491(
+    generate_package_manager, volto_release
+):
+    assert generate_package_manager() == volto_release.package_manager
+
+
+@pytest.fixture
+def fallback_package_manager(pinned_versions, volto_release):
+    return f"pnpm@{pinned_versions[volto_release.fallback_key]}"
+
+
+def test_package_manager_defaults_when_volto_cannot_be_reached_issue491(
+    generate_package_manager, volto_package_json, fallback_package_manager
+):
+    volto_package_json.side_effect = requests.ConnectionError("offline")
+    assert generate_package_manager() == fallback_package_manager
+
+
+def test_package_manager_defaults_when_tag_is_missing_issue491(
+    generate_package_manager, volto_package_json, fallback_package_manager
+):
+    volto_package_json.return_value.raise_for_status.side_effect = requests.HTTPError(
+        "404 Not Found"
+    )
+    assert generate_package_manager() == fallback_package_manager
+
+
+@pytest.mark.parametrize(
+    "package",
+    [
+        pytest.param({}, id="no-package-manager"),
+        pytest.param({"packageManager": "yarn@4.1.0"}, id="not-pnpm"),
+        pytest.param({"packageManager": "pnpm@latest"}, id="not-pinned"),
+    ],
+)
+def test_package_manager_defaults_when_volto_does_not_declare_pnpm_issue491(
+    generate_package_manager, volto_package_json, fallback_package_manager, package
+):
+    volto_package_json.return_value.json.return_value = package
+    assert generate_package_manager() == fallback_package_manager

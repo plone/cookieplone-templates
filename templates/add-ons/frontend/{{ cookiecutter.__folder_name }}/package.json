@@ -45,12 +45,15 @@
     "mrs-developer": "{{ versions.frontend_mrs_developer }}"
   },
 {%- if cookiecutter.volto_version < '19' %}
+{%- set default_pnpm = versions.frontend_pnpm_legacy %}
   "pnpm": {
     "overrides": {
       "@pmmmwh/react-refresh-webpack-plugin": "^0.5.15",
       "react-refresh": "^0.14.2"
     }
   },
+{%- else %}
+{%- set default_pnpm = versions.frontend_pnpm %}
 {%- endif %}
-  "packageManager": "pnpm@{{ cookiecutter.__version_pnpm }}"
+  "packageManager": "pnpm@{{ cookiecutter.__version_plone_volto | pnpm_version_for_volto(default_pnpm) }}"
 }

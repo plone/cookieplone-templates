@@ -1,0 +1,1 @@
+Pin pnpm in frontend projects and add-ons using the `packageManager` declared at the selected Volto release tag. If the tag is unavailable or does not specify pnpm, use the repository's configured fallback. Frontend Docker images now use `corepack install` to cache the same version. @wesleybl

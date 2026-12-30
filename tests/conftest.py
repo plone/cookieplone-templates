@@ -1,9 +1,12 @@
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
+import requests
 
 CONFIG_FILE_V1 = "cookiecutter.json"
 CONFIG_FILE_V2 = "cookieplone.json"
@@ -164,6 +167,49 @@ def mock_pypi_packages(plone_versions):
             versions, "get_pypi_package_versions", get_pypi_package_versions
         )
         yield
+
+
+@dataclass(frozen=True)
+class VoltoRelease:
+    """A Volto tag, its package manager and the fallback key in config.versions."""
+
+    version: str
+    package_manager: str
+    fallback_key: str
+
+
+# Even two releases of the same major can declare different pnpm versions.
+VOLTO_RELEASES = [
+    VoltoRelease("18.10.0", "pnpm@9.99.0", "frontend_pnpm_legacy"),
+    VoltoRelease("19.0.0-alpha.1", "pnpm@9.98.0", "frontend_pnpm"),
+    VoltoRelease("19.0.0", "pnpm@10.99.0", "frontend_pnpm"),
+    VoltoRelease("20.0.0", "pnpm@12.99.0", "frontend_pnpm"),
+]
+
+
+@pytest.fixture(params=VOLTO_RELEASES, ids=lambda release: f"volto-{release.version}")
+def volto_release(request) -> VoltoRelease:
+    return request.param
+
+
+@pytest.fixture
+def volto_package_json(monkeypatch, volto_release) -> Mock:
+    """Serve only the selected Volto tag and record each lookup."""
+    base = "https://raw.githubusercontent.com/plone/volto/"
+    download = Mock(return_value=Mock(spec=requests.Response))
+    download.return_value.json.return_value = {
+        "packageManager": volto_release.package_manager
+    }
+    default_get = requests.get
+
+    def get(url, *args, **kwargs):
+        if url.startswith(base):
+            assert url == f"{base}refs/tags/{volto_release.version}/package.json"
+            return download(url, *args, **kwargs)
+        return default_get(url, *args, **kwargs)
+
+    monkeypatch.setattr(requests, "get", get)
+    return download
 
 
 @pytest.fixture(scope="session")

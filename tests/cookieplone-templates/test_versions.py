@@ -11,14 +11,6 @@ CONFIG_FILE = REPO_ROOT / "cookieplone-config.json"
 TEMPLATES_FOLDER = REPO_ROOT / "templates"
 WORKFLOWS_FOLDER = REPO_ROOT / ".github/workflows"
 
-# ``frontend_pnpm`` is still consumed through the ``__version_pnpm`` computed
-# property, which hardcodes the value.  A ``cookieplone.json`` schema default
-# cannot read ``versions``: the wizard renders defaults through tui_forms with a
-# ``{"cookiecutter": answers}`` payload only, so ``{{ versions.x }}`` there
-# raises ``UndefinedError``.  Centralizing it means moving the reference into
-# each consuming file, tracked separately from this test.
-KNOWN_UNREFERENCED = {"frontend_pnpm"}
-
 # Actions pinned in this repository's own workflows that also have a pin in
 # ``config.versions``.  Actions with no corresponding pin (``setup-uv``,
 # ``lychee-action``) are intentionally out of scope.
@@ -77,29 +69,9 @@ def test_every_version_pin_is_consumed(versions, templates_text) -> None:
     nothing in the generated project.
     """
     unreferenced = {key for key in versions if not _is_referenced(key, templates_text)}
-    unexpected = unreferenced - KNOWN_UNREFERENCED
-    assert not unexpected, (
+    assert not unreferenced, (
         "These config.versions pins are not read by any template or hook, so "
-        f"bumping them would have no effect: {sorted(unexpected)}"
-    )
-
-
-def test_known_unreferenced_pins_are_still_unreferenced(
-    versions, templates_text
-) -> None:
-    """Keep :data:`KNOWN_UNREFERENCED` honest.
-
-    Once a pin is wired up, it must be removed from the exemption set so the
-    allowlist cannot quietly rot into a blanket excuse.
-    """
-    stale = {
-        key
-        for key in KNOWN_UNREFERENCED
-        if key in versions and _is_referenced(key, templates_text)
-    }
-    assert not stale, (
-        f"These pins are now referenced and must be removed from "
-        f"KNOWN_UNREFERENCED: {sorted(stale)}"
+        f"bumping them would have no effect: {sorted(unreferenced)}"
     )
 
 

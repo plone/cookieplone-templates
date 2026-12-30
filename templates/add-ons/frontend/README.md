@@ -66,6 +66,9 @@ The table below describes the options you can customize using the [Cookiecutter 
 | `npm_package_name`    | Name of the Node package, including the organization (if any).                   | `@plone-collective/volto-weather-block` |
 | `volto_version`       | Volto version to be used.                                                        | `18.10.0`                               |
 
+Cookieplone reads `packageManager` from the `package.json` at the selected Volto release tag and pins that pnpm version in the generated workspace.
+If the tag is unavailable or does not specify pnpm, Cookieplone uses `frontend_pnpm` from `cookieplone-config.json` (`frontend_pnpm_legacy` for Volto versions before 19).
+
 
 ## Code quality assurance 🧐
 

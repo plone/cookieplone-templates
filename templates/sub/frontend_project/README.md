@@ -32,7 +32,7 @@ Follow the [Plone documentation](https://6.docs.plone.org/install/install-from-p
 ## Generate your frontend project 🎉
 
 ```shell
-uvx cookieplone sub/frontend_project --no-input __version_plone_volto=18.10.0
+uvx cookieplone sub/frontend_project --no-input volto_version=18.10.0
 ```
 
 
@@ -46,6 +46,8 @@ The table below describes the options you can customize using the [Cookiecutter 
 | `author`              | This is you! Its value goes into places like `LICENSE`, `package.json` and other files.                                                                     | `Our Company`               |
 | `email`               | The email address to contact the project maintainer.                                                                                      | `email@example.com`         |
 | `volto_version` | Volto version to be used. | `18.10.0`    |
+
+The project reuses the pnpm version that the [frontend add-on template](../../add-ons/frontend/README.md) resolves for the selected Volto release tag.
 
 
 ## Code quality assurance 🧐
