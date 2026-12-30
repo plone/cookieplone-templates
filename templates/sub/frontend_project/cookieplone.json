@@ -51,7 +51,8 @@
     },
     "config": {
         "extensions": [
-            "cookieplone.filters.latest_volto"
+            "cookieplone.filters.latest_volto",
+            "volto_pnpm_plugin.volto_uses_pnpm_plugin"
         ],
         "no_render": [],
         "subtemplates": [

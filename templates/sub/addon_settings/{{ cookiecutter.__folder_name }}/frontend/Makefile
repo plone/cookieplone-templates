@@ -68,7 +68,7 @@ update-volto: ## Update Volto to VERSION, the latest release by default, and @pl
 	if [ "$$version" = "latest" ]; then version=$$(pnpm view @plone/volto version); fi; \
 	echo "$(GREEN)==> Updating Volto to $$version$(RESET)"; \
 	node -e 'const fs = require("fs"); const file = "mrs.developer.json"; const data = JSON.parse(fs.readFileSync(file, "utf8")); data.core.tag = process.argv[1]; delete data.core.branch; fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");' "$$version"
-{%- if ((cookiecutter.volto_version.split('-')[0].split('.') | map('int') | list), '-' not in cookiecutter.volto_version) >= ([19, 9, 0], true) %} && \
+{%- if cookiecutter.volto_version | volto_uses_pnpm_plugin %} && \
 	pnpm add --config "@plone/pnpm-plugin-volto@^$$version"
 {%- endif %}
 	make install

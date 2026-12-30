@@ -6,6 +6,7 @@ import requests
 from cookiecutter.utils import simple_filter
 from cookieplone import settings
 from cookieplone.utils import console
+from packaging.version import Version
 from requests import RequestException
 
 PACKAGE_JSON_URL = (
@@ -15,6 +16,12 @@ SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
 VOLTO_TAG = re.compile(SEMVER)
 # Corepack can append an integrity hash to the version.
 PNPM = re.compile(rf"pnpm@(?P<version>{SEMVER})(?:\+\S+)?")
+
+
+@simple_filter
+def volto_uses_pnpm_plugin(volto_version: str) -> bool:
+    """Return whether this Volto release uses the pnpm plugin."""
+    return Version(volto_version) >= Version("19.9.0")
 
 
 @simple_filter

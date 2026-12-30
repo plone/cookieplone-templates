@@ -192,6 +192,7 @@
             "cookieplone.filters.use_prerelease_versions",
             "cookieplone.filters.node_version_for_volto",
             "cookieplone.filters.latest_volto",
+            "pnpm_version_for_volto.volto_uses_pnpm_plugin",
             "pnpm_version_for_volto.pnpm_version_for_volto"
         ],
         "no_render": [
