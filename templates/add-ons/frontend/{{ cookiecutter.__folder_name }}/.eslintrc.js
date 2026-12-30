@@ -1,6 +1,42 @@
 const fs = require('fs');
+const path = require('path');
 const projectRootPath = __dirname;
 const { AddonRegistry } = require('@plone/registry/addon-registry');
+
+// Editor ESLint integrations do not run through `pnpm lint`, so they get
+// neither VOLTOCONFIG (needed to register the add-on aliases) nor the NODE_PATH
+// set by pnpm's `.bin/eslint` wrapper (needed to resolve hoisted packages).
+const pnpmHoistedModules = path.join(
+  projectRootPath,
+  'node_modules/.pnpm/node_modules',
+);
+const nodePaths = (process.env.NODE_PATH || '')
+  .split(path.delimiter)
+  .filter(Boolean);
+if (!nodePaths.includes(pnpmHoistedModules)) {
+  process.env.NODE_PATH = [...nodePaths, pnpmHoistedModules].join(
+    path.delimiter,
+  );
+  // Node reads NODE_PATH only at startup. The internal `_initPaths` reads it
+  // again. It stays set, because the import resolver uses it while linting.
+  require('module').Module._initPaths();
+}
+
+// VOLTOCONFIG is only set while the add-on registry is built. Volto's
+// `.eslintrc.core.js` applies its editor-only rules when it is unset, and the
+// editor's ESLint server is shared by every project open in the window.
+function withVoltoConfig(callback) {
+  const voltoConfig = process.env.VOLTOCONFIG;
+  if (!voltoConfig) {
+    process.env.VOLTOCONFIG = path.join(projectRootPath, 'volto.config.js');
+  }
+  try {
+    return callback();
+  } finally {
+    if (voltoConfig === undefined) delete process.env.VOLTOCONFIG;
+    else process.env.VOLTOCONFIG = voltoConfig;
+  }
+}
 
 let coreLocation;
 if (fs.existsSync(`${projectRootPath}/core`))
@@ -8,7 +44,9 @@ if (fs.existsSync(`${projectRootPath}/core`))
 else if (fs.existsSync(`${projectRootPath}/../../core`))
   coreLocation = `${projectRootPath}/../../core`;
 
-const { registry } = AddonRegistry.init(`${coreLocation}/packages/volto`);
+const { registry } = withVoltoConfig(() =>
+  AddonRegistry.init(`${coreLocation}/packages/volto`),
+);
 
 // Extends ESlint configuration for adding the aliases to `src` directories in Volto addons
 const addonAliases = Object.keys(registry.packages).map((o) => [

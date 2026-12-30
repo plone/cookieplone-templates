@@ -1,0 +1,1 @@
+Fixed ESLint in editors, such as VS Code, reporting `import/no-unresolved` problems in the frontend of projects generated from the `frontend_addon`, `monorepo_addon`, `project` and `volto_nick` templates. The generated `.eslintrc.js` no longer depends on the `VOLTOCONFIG` and `NODE_PATH` values that only `pnpm lint` sets. @wesleybl
