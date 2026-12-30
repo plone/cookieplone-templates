@@ -20,6 +20,10 @@ PNPM = re.compile(rf"pnpm@(?P<version>{SEMVER})(?:\+\S+)?")
 @simple_filter
 def pnpm_version_for_volto(volto_version: str, default: str) -> str:
     """Return the pnpm version declared at the selected Volto tag, or the fallback."""
+    # Projects switched to pnpm 12 in 19.9.0, but the repository switched
+    # after the tag was cut (https://github.com/plone/volto/pull/8629).
+    if volto_version == "19.9.0":
+        return "12.30.1"
     if not isinstance(volto_version, str) or not VOLTO_TAG.fullmatch(volto_version):
         console.warning(f"Not a Volto release tag. Using pnpm {default}.")
         return default

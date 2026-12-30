@@ -1,6 +1,7 @@
 """Test cookiecutter generation with all features enabled."""
 
 import json
+from unittest.mock import Mock
 
 import pytest
 import yaml
@@ -163,6 +164,31 @@ def test_pnpm_12_configuration(cutter_result_volto_19):
     assert workspace["configDependencies"] == {"@plone/pnpm-plugin-volto": "^19.9.0"}
     assert workspace["minimumReleaseAgeExclude"] == ["@plone/pnpm-plugin-volto"]
     assert "public-hoist-pattern" not in npmrc
+
+
+@pytest.mark.parametrize(
+    "volto_version,expected_pnpm",
+    [("19.9.0", "12.30.1"), ("19.9.0-alpha.1", "10.34.9")],
+)
+def test_pnpm_override_for_volto_19_9_0_issue491(
+    cookies, template_path, context, monkeypatch, volto_version, expected_pnpm
+):
+    """Only the exact 19.9.0 release overrides the repository's pnpm pin."""
+    response = Mock()
+    response.json.return_value = {"packageManager": "pnpm@10.34.9"}
+    monkeypatch.setattr("requests.get", Mock(return_value=response))
+    result = cookies.bake(
+        extra_context={
+            **context,
+            "volto_version": volto_version,
+            "initialize_ci": False,
+            "initialize_documentation": False,
+        },
+        template=template_path,
+    )
+    assert result.exception is None
+    package = json.loads((result.project_path / "package.json").read_text())
+    assert package["packageManager"] == f"pnpm@{expected_pnpm}"
 
 
 def test_pnpm_9_configuration(cutter_result):
