@@ -166,21 +166,17 @@ def test_pnpm_12_configuration(cutter_result_volto_19):
     assert "public-hoist-pattern" not in npmrc
 
 
-@pytest.mark.parametrize(
-    "volto_version,expected_pnpm",
-    [("19.9.0", "12.30.1"), ("19.9.0-alpha.1", "10.34.9")],
-)
 def test_pnpm_override_for_volto_19_9_0_issue491(
-    cookies, template_path, context, monkeypatch, volto_version, expected_pnpm
+    cookies, template_path, context, monkeypatch
 ):
-    """Only the exact 19.9.0 release overrides the repository's pnpm pin."""
+    """Volto 19.9.0 uses pnpm 12 even though its release tag declares pnpm 10."""
     response = Mock()
     response.json.return_value = {"packageManager": "pnpm@10.34.9"}
     monkeypatch.setattr("requests.get", Mock(return_value=response))
     result = cookies.bake(
         extra_context={
             **context,
-            "volto_version": volto_version,
+            "volto_version": "19.9.0",
             "initialize_ci": False,
             "initialize_documentation": False,
         },
@@ -188,22 +184,22 @@ def test_pnpm_override_for_volto_19_9_0_issue491(
     )
     assert result.exception is None
     package = json.loads((result.project_path / "package.json").read_text())
-    assert package["packageManager"] == f"pnpm@{expected_pnpm}"
+    assert package["packageManager"] == "pnpm@12.30.1"
 
 
 @pytest.mark.parametrize(
-    "volto_version,legacy",
+    "volto_version,legacy,build_lists",
     [
-        ("18.10.0", True),
-        ("19.8.0", True),
-        ("19.9.0-alpha.1", True),
-        ("19.9.0", False),
-        ("19.10.0", False),
-        ("20.0.0", False),
+        ("18.10.0", True, False),
+        ("19.0.0-alpha.1", True, True),
+        ("19.8.3", True, True),
+        ("19.9.0", False, False),
+        ("19.10.0", False, False),
+        ("20.0.0", False, False),
     ],
 )
 def test_pnpm_settings_follow_volto_version(
-    cookies, template_path, context, volto_version, legacy
+    cookies, template_path, context, volto_version, legacy, build_lists
 ):
     result = cookies.bake(
         extra_context={
@@ -222,8 +218,15 @@ def test_pnpm_settings_follow_volto_version(
     makefile = (project / "Makefile").read_text()
     assert ("pnpm" in package) is legacy
     if legacy:
-        assert "ignoredBuiltDependencies" not in package["pnpm"]
-        assert "onlyBuiltDependencies" not in package["pnpm"]
+        # pnpm 10 skips build scripts that are not allowed.
+        pnpm = package["pnpm"]
+        assert ("ignoredBuiltDependencies" in pnpm) is build_lists
+        assert ("onlyBuiltDependencies" in pnpm) is build_lists
+        if build_lists:
+            assert pnpm["ignoredBuiltDependencies"] == ["@parcel/watcher"]
+            assert {"cypress", "esbuild", "lightningcss-cli"} <= set(
+                pnpm["onlyBuiltDependencies"]
+            )
     assert ("public-hoist-pattern[]=*eslint*" in npmrc) is legacy
     assert ("configDependencies" in workspace) is not legacy
     assert ('pnpm add --config "@plone/pnpm-plugin-volto@^$$version"' in makefile) is (

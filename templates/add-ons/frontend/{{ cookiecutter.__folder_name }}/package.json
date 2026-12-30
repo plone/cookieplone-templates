@@ -45,7 +45,8 @@
     "mrs-developer": "{{ versions.frontend_mrs_developer }}"
   },
 {%- set legacy_pnpm = ((cookiecutter.volto_version.split('-')[0].split('.') | map('int') | list), '-' not in cookiecutter.volto_version) < ([19, 9, 0], true) %}
-{%- if (cookiecutter.volto_version.split('.')[0] | int) < 19 %}
+{%- set volto_major = cookiecutter.volto_version.split('.')[0] | int %}
+{%- if volto_major < 19 %}
 {%- set default_pnpm = versions.frontend_pnpm_legacy %}
 {%- elif legacy_pnpm %}
 {%- set default_pnpm = versions.frontend_pnpm_volto_19_legacy %}
@@ -57,7 +58,20 @@
     "overrides": {
       "@pmmmwh/react-refresh-webpack-plugin": "^0.5.15",
       "react-refresh": "^0.14.2"
-    }
+    }{%- if volto_major >= 19 %},
+    "ignoredBuiltDependencies": [
+      "@parcel/watcher"
+    ],
+    "onlyBuiltDependencies": [
+      "core-js",
+      "core-js-pure",
+      "cypress",
+      "es5-ext",
+      "esbuild",
+      "lightningcss-cli",
+      "unrs-resolver"
+    ]
+    {%- endif %}
   },
 {%- endif %}
   "packageManager": "pnpm@{{ cookiecutter.__version_plone_volto | pnpm_version_for_volto(default_pnpm) }}"

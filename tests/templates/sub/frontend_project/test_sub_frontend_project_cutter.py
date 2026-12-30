@@ -71,6 +71,8 @@ def test_project_reuses_addon_package_manager_issue491(
     assert package["packageManager"] == volto_release.package_manager
     if volto_release.version.startswith(("18.", "19.0.")):
         assert package["pnpm"]["overrides"]["react-refresh"] == "^0.14.2"
+        allowed = package["pnpm"].get("onlyBuiltDependencies", [])
+        assert ("cypress" in allowed) is volto_release.version.startswith("19.")
     else:
         assert "pnpm" not in package
     makefile = (result.project_path / "Makefile").read_text()
