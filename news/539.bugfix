@@ -1,0 +1,1 @@
+Prevent `make test` from rewriting `pyproject.toml` in standalone backend add-ons. Plone constraints are still applied through the generated requirements files. @wesleybl
