@@ -11,15 +11,20 @@ MAKEFLAGS+=--no-builtin-rules
 CURRENT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
 GIT_FOLDER=$(CURRENT_DIR)/.git
 
-REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
+export REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
+ifeq (,$(strip $(REPOSITORY_SETTINGS)))
+  $(error Unable to read repository settings in $(CURDIR))
+endif
+REPOSITORY_SETTINGS_ENV := REPOSITORY_SETTINGS='$(subst ','"'"',$(REPOSITORY_SETTINGS))'
+settings = $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).$(1)")
 
-PROJECT_NAME := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.name')
+PROJECT_NAME := $(call settings,name)
 STACK_NAME={{ cookiecutter.__devops_stack_name }}
 
 {%- if cookiecutter.feature_headless %}
-VOLTO_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.frontend.volto_version')
+VOLTO_VERSION := $(call settings,frontend.volto_version)
 {%- endif %}
-PLONE_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.base_package_version')
+PLONE_VERSION := $(call settings,backend.base_package_version)
 
 
 # We like colors

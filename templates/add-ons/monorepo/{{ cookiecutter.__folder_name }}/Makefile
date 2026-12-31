@@ -11,18 +11,23 @@ MAKEFLAGS+=--no-builtin-rules
 CURRENT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
 GIT_FOLDER=$(CURRENT_DIR)/.git
 
-REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
+export REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
+ifeq (,$(strip $(REPOSITORY_SETTINGS)))
+  $(error Unable to read repository settings in $(CURDIR))
+endif
+REPOSITORY_SETTINGS_ENV := REPOSITORY_SETTINGS='$(subst ','"'"',$(REPOSITORY_SETTINGS))'
+settings = $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).$(1)")
 
-PROJECT_NAME=$(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.name')
+PROJECT_NAME=$(call settings,name)
 STACK_NAME=${PROJECT_NAME}
 
-IMAGE_NAME_PREFIX := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.container_images_prefix')
+IMAGE_NAME_PREFIX := $(call settings,container_images_prefix)
 IMAGE_NAME_SEPARATOR := {{ cookiecutter.__container_registry_prefix_separator }}
 IMAGE_NAME_PREFIX_WITH_SEPARATOR := $(IMAGE_NAME_PREFIX)$(IMAGE_NAME_SEPARATOR)
 
 # Environment variables to be exported
-export VOLTO_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.frontend.volto_version')
-export PLONE_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.base_package_version')
+export VOLTO_VERSION := $(call settings,frontend.volto_version)
+export PLONE_VERSION := $(call settings,backend.base_package_version)
 
 # We like colors
 # From: https://coderwall.com/p/izxssa/colored-makefile-for-golang-projects

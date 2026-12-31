@@ -23,8 +23,14 @@ ifeq (, $(shell which $(UV) ))
   $(error "UV=$(UV) not found in $(PATH)")
 endif
 
-REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
-IMAGE_NAME_PREFIX := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.container_images_prefix')
+export REPOSITORY_SETTINGS := $(shell uvx repoplone settings dump)
+ifeq (,$(strip $(REPOSITORY_SETTINGS)))
+  $(error Unable to read repository settings in $(CURDIR))
+endif
+REPOSITORY_SETTINGS_ENV := REPOSITORY_SETTINGS='$(subst ','"'"',$(REPOSITORY_SETTINGS))'
+settings = $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).$(1)")
+
+IMAGE_NAME_PREFIX := $(call settings,container_images_prefix)
 IMAGE_NAME_SEPARATOR := {{ cookiecutter.__container_registry_prefix_separator }}
 IMAGE_NAME_PREFIX_WITH_SEPARATOR := $(IMAGE_NAME_PREFIX)$(IMAGE_NAME_SEPARATOR)
 
@@ -33,8 +39,8 @@ IMAGE_NAME=$(IMAGE_NAME_PREFIX_WITH_SEPARATOR)backend:$(IMAGE_TAG)
 
 PLONE_SITE_ID=Plone
 BACKEND_FOLDER=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
-EXAMPLE_CONTENT_FOLDER := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.code_path')/setuphandlers/examplecontent
-PACKAGE_NAME := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.name')
+EXAMPLE_CONTENT_FOLDER := $(call settings,backend.code_path)/setuphandlers/examplecontent
+PACKAGE_NAME := $(call settings,backend.name)
 
 VENV_FOLDER=$(BACKEND_FOLDER)/.venv
 export VIRTUAL_ENV=$(VENV_FOLDER)
@@ -44,7 +50,7 @@ BIN_FOLDER=$(VENV_FOLDER)/bin
 export PYTHONWARNINGS := ignore
 export DOCKER_BUILDKIT := 1
 export PYTHON_VERSION := {{ cookiecutter.__supported_versions_python[0] }}
-export PLONE_VERSION := $(shell echo '$(REPOSITORY_SETTINGS)' | jq -r '.backend.base_package_version')
+export PLONE_VERSION := $(call settings,backend.base_package_version)
 
 ifdef CI
 UV_VENV_ARGS :=
