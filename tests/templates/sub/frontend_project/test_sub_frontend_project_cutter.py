@@ -1,5 +1,6 @@
 """Test cookiecutter generation with all features enabled."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -43,3 +44,13 @@ def test_root_files_do_not_mention_addon(
     assert path.exists()
     assert path.is_file()
     assert (text in path.read_text()) is expected
+
+
+def test_volto_slate_alias_uses_core_package_path_issue543(cutter_result):
+    """The Volto Slate alias should point inside the checked-out core folder."""
+    eslint_config = cutter_result.project_path / ".eslintrc.js"
+    alias_paths = re.findall(
+        r"\[\s*'@plone/volto-slate'\s*,\s*`([^`]+)`\s*,?\s*\]",
+        eslint_config.read_text(),
+    )
+    assert alias_paths == ["${coreLocation}/packages/volto-slate/src"]
