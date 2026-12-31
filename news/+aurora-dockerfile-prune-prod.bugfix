@@ -1,0 +1,1 @@
+Use `pnpm prune --prod` instead of `pnpm install --prod` in the Dockerfile of Aurora add-ons and projects, so the devDependencies are removed from `node_modules/.pnpm` and are not copied into the production image. @sneridagh

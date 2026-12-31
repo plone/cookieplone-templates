@@ -1,0 +1,1 @@
+Copy the frontend's own `package.json` into the image as-is in the Volto project and add-on Dockerfiles, instead of merging its dependencies into the `plone/frontend-builder` one. It matches the frontend's `pnpm-lock.yaml`, which the install now uses with `--frozen-lockfile`, and its `packageManager` sets the pnpm version that builds the image. @sneridagh

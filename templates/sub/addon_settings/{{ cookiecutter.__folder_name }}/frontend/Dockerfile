@@ -3,22 +3,22 @@ ARG VOLTO_VERSION=latest
 FROM plone/frontend-builder:${VOLTO_VERSION} AS builder
 
 COPY --chown=node packages/{{cookiecutter.__frontend_addon_name}} /app/packages/{{cookiecutter.__frontend_addon_name}}
-COPY --chown=node volto.config.js /app/
-COPY --chown=node package.json /app/package.json.temp
-COPY --chown=node mrs.developer.json /app/
-COPY --chown=node pnpm-workspace.yaml /app/
-COPY --chown=node pnpm-lock.yaml /app/pnpm-lock.yaml
+# Copy the project's own package.json as-is, not merged into the image's one.
+# It matches the project's pnpm-lock.yaml, and its packageManager sets the
+# pnpm version that installs and builds the project, not the image's one.
+COPY --chown=node volto.config.js package.json mrs.developer.json pnpm-workspace.yaml pnpm-lock.yaml /app/
 
 RUN --mount=type=cache,id=pnpm,target=/app/.pnpm-store,uid=1000 <<EOT
     set -e
-    python3 -c "import json; orig_data = json.load(open('package.json.temp')); orig_deps = orig_data['dependencies']; data = json.load(open('package.json')); data['dependencies'].update(orig_deps); json.dump(data, open('package.json', 'w'), indent=2)"
-    rm package.json.temp
+    # Keep pnpm from asking to recreate the image's node_modules, when the
+    # project uses another pnpm version: there's no TTY here.
+    export CI=true
     pnpm dlx mrs-developer missdev --no-config --fetch-https
-    pnpm install && pnpm build:deps
+    pnpm install --frozen-lockfile
+    pnpm build:deps
     pnpm build
-    # This is necessary because the build is trying to recreate the node_modules folder
-    # by telling it to CI=1 it will just recreate them
-    CI=1 pnpm install --prod
+    # Remove devDependencies from node_modules/.pnpm before copying to runtime
+    pnpm prune --prod
 EOT
 
 FROM plone/frontend-prod-config:${VOLTO_VERSION}
@@ -33,6 +33,5 @@ COPY --from=builder /app/ /app/
 RUN <<EOT
     set -e
     CI=1 npm i -g corepack@latest && corepack enable pnpm
-    CI=1 corepack use pnpm@{{ cookiecutter.__version_pnpm }}
     CI=1 corepack prepare pnpm@{{ cookiecutter.__version_pnpm }} --activate
 EOT

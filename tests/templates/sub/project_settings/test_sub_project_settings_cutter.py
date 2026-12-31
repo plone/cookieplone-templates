@@ -59,11 +59,23 @@ GENERATED_FILES = [
 ]
 
 
+FRONTEND_FILES = [
+    "frontend/.dockerignore",
+    "frontend/Dockerfile",
+    "frontend/Makefile",
+    "frontend/packages/volto-project-title/src/config/settings.ts",
+]
+
+
 @pytest.mark.parametrize("file_path", GENERATED_FILES)
 def test_created_files(cutter_result, file_path: str):
+    feature_headless = cutter_result.context.get("feature_headless", True)
     path = (cutter_result.project_path / file_path).resolve()
-    assert path.exists()
-    assert path.is_file()
+    if not feature_headless and file_path in FRONTEND_FILES:
+        assert not path.exists()
+    else:
+        assert path.exists()
+        assert path.is_file()
 
 
 @pytest.mark.parametrize(
@@ -73,3 +85,12 @@ def test_json_files_are_valid(cutter_result, file_path: str):
     path = (cutter_result.project_path / file_path).resolve()
     result = json.loads(path.read_text())
     assert isinstance(result, dict | list)
+
+
+def test_frontend_dockerfile_prunes_dev_dependencies(cutter_result):
+    if not cutter_result.context.get("feature_headless", True):
+        pytest.skip("Frontend is not generated when headless feature is disabled")
+    path = (cutter_result.project_path / "frontend/Dockerfile").resolve()
+    content = path.read_text()
+    assert "pnpm prune --prod" in content
+    assert "CI=1 pnpm install --prod" not in content

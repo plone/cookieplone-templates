@@ -2,7 +2,7 @@
 #     https://tech.davis-hansson.com/p/make/
 SHELL:=bash
 .ONESHELL:
-.SHELLFLAGS:=-xeu -o pipefail -O inherit_errexit -c
+.SHELLFLAGS:=-eu -o pipefail -O inherit_errexit -c
 .SILENT:
 .DELETE_ON_ERROR:
 MAKEFLAGS+=--warn-undefined-variables
@@ -57,7 +57,7 @@ clean: ## remove all build, test, coverage and Python artifacts
 bin/pip:
 	@echo "$(GREEN)==> Python: Setup Virtual Env$(RESET)"
 	python3 -m venv .
-	bin/pip install -U pip pipx
+	bin/pip install -U pip
 
 bin/ansible:
 

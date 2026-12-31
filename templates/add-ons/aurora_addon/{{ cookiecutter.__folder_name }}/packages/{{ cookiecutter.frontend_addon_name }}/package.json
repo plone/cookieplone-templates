@@ -1,0 +1,46 @@
+{
+  "name": "{{ cookiecutter.__npm_package_name }}",
+  "version": "{{ cookiecutter.__version_package }}",
+  "description": "{{ cookiecutter.description }}",
+  "main": "index.ts",
+  "license": "MIT",
+  "keywords": [
+    "aurora-addon",
+    "aurora",
+    "plone",
+    "react"
+  ],
+  "author": "{{ cookiecutter.author }}",
+  "homepage": "https://github.com/{{ cookiecutter.github_organization }}/{{ cookiecutter.frontend_addon_name }}#readme",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:{{ cookiecutter.github_organization }}/{{ cookiecutter.frontend_addon_name }}.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "i18n": "rm -rf build/messages && NODE_ENV=production i18n --addon",
+    "dry-release": "release-it --dry-run",
+    "release": "release-it",
+    "release-major-alpha": "release-it major --preRelease=alpha",
+    "release-alpha": "release-it --preRelease=alpha"
+  },
+  "peerDependencies": {
+    "@plone/registry": "catalog:",
+    "i18next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@plone/icons": "catalog:",
+    "@plone/registry": "catalog:",
+    "@plone/scripts": "catalog:",
+    "@plone/types": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "release-it": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

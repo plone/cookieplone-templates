@@ -1,0 +1,31 @@
+/*
+ * Token values of {{ cookiecutter.__npm_package_name }}.
+ *
+ * The styles loader of @plone/registry imports this file in both the Public
+ * UI and the CMSUI editor, inside the `theme` cascade layer. It comes after
+ * the token contract of @plone/theming, which declares every token and its
+ * default, and after the token values of the add-ons registered before this
+ * one, such as Agave. The last add-on wins.
+ *
+ * Rules:
+ * - Set values only. The contract defines the tokens; this file never needs
+ *   to declare a default for them.
+ * - Set the values on `:where(.app-slot, .content-area)`. `.app-slot` wraps
+ *   the Public UI, and `.content-area` wraps the content in the Public UI and
+ *   the editor, so the values never reach the CMSUI's own interface.
+ * - Don't declare a `@layer`: the loader puts the whole file in `theme`.
+ * - Plain CSS only: no Tailwind directives.
+ * - A token that a block sets on its own element, such as its colours, goes
+ *   in `content.css`, next to the block's rules.
+ *
+ * See README.md in this folder for the documentation.
+ *
+ * Example:
+ *
+ * :where(.app-slot, .content-area) {
+ *   --background: #fbf6ec;
+ *   --foreground: #2a1a14;
+ *   --brand: #9e1b32;
+ *   --brand-foreground: #fff7e8;
+ * }
+ */

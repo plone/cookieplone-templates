@@ -26,8 +26,11 @@ DOCKER_IMAGE_ACCEPTANCE=plone/server-acceptance:${PLONE_VERSION}
 
 ADDON_NAME := $(shell node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).frontend.name")
 IMAGE_NAME_PREFIX := $(shell node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).container_images_prefix")
+IMAGE_NAME_SEPARATOR := {{ cookiecutter.__container_registry_prefix_separator }}
+IMAGE_NAME_PREFIX_WITH_SEPARATOR := $(IMAGE_NAME_PREFIX)$(IMAGE_NAME_SEPARATOR)
+
 IMAGE_TAG=latest
-IMAGE_NAME=$(IMAGE_NAME_PREFIX)-frontend:$(IMAGE_TAG)
+IMAGE_NAME=$(IMAGE_NAME_PREFIX_WITH_SEPARATOR)frontend:$(IMAGE_TAG)
 
 # Environment variables to be exported
 export VOLTO_VERSION := $(shell node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).frontend.volto_version")
@@ -56,6 +59,19 @@ install: ## Installs the add-on in a development environment
 	pnpm dlx mrs-developer missdev --no-config --fetch-https
 	pnpm i
 	make build-deps
+
+VERSION ?= latest
+
+.PHONY: update-volto
+update-volto: ## Update Volto to VERSION, the latest release by default, and @plone/pnpm-plugin-volto with it
+	version="$(VERSION)"; \
+	if [ "$$version" = "latest" ]; then version=$$(pnpm view @plone/volto version); fi; \
+	echo "$(GREEN)==> Updating Volto to $$version$(RESET)"; \
+	node -e 'const fs = require("fs"); const file = "mrs.developer.json"; const data = JSON.parse(fs.readFileSync(file, "utf8")); data.core.tag = process.argv[1]; delete data.core.branch; fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");' "$$version"
+{%- if cookiecutter.volto_version >= '19' %} && \
+	pnpm add --config "@plone/pnpm-plugin-volto@^$$version"
+{%- endif %}
+	make install
 
 .PHONY: start
 start: ## Starts Volto, allowing reloading of the add-on during development
@@ -113,7 +129,7 @@ ci-test: ## Run unit tests in CI
 {%- if cookiecutter.__test_framework == 'jest' %}
 	CI=1 RAZZLE_JEST_CONFIG=$(CURRENT_DIR)/jest-addon.config.js pnpm run --filter @plone/volto test --passWithNoTests
 {%- else %}
-	CI=1 pnpm run test --passWithNoTests
+	CI=1 pnpm run test
 {%- endif %}
 
 .PHONY: backend-docker-start

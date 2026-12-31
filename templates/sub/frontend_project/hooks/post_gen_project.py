@@ -4,27 +4,40 @@ from collections import OrderedDict
 from pathlib import Path
 
 from cookieplone import generator
-from cookieplone.utils import console, files
+from cookieplone.utils import files
+from cookieplone.utils.subtemplates import run_subtemplates
 
 context: OrderedDict = {{cookiecutter}}
+versions: dict | OrderedDict = {{versions}}
 
 
 LOCAL_FILES_FOLDER_NAME = "_project_files"
 
+TEMPLATES_FOLDER: str = "templates"
 
 TO_REMOVE = [".github", "packages/volto-addon"]
 
 
-def generate_addon(context, output_dir):
+def generate_addons_frontend(context: OrderedDict, output_dir: Path) -> Path:
     """Run volto generator."""
     folder_name = output_dir.name
     output_dir = output_dir.parent
     context["frontend_addon_name"] = "volto-addon"
-    context["initialize_documentation"] = "0"
-    context["initialize_ci"] = "0"
-    generator.generate_subtemplate(
-        "../../add-ons/frontend", output_dir, folder_name, context, TO_REMOVE
+    context["initialize_documentation"] = False
+    context["initialize_ci"] = False
+    return generator.generate_subtemplate(
+        f"{TEMPLATES_FOLDER}/add-ons/frontend",
+        output_dir,
+        folder_name,
+        context,
+        TO_REMOVE,
+        global_versions=versions,
     )
+
+
+SUBTEMPLATE_HANDLERS = {
+    "add-ons/frontend": generate_addons_frontend,
+}
 
 
 def cleanup(context, output_dir):
@@ -44,24 +57,12 @@ def cleanup(context, output_dir):
 def main():
     """Final fixes."""
     output_dir = Path().cwd()
-    # Setup frontend
-    generate_addon(context, output_dir)
+    # {{ cookiecutter.__cookieplone_subtemplates }}
+    run_subtemplates(
+        context, output_dir, handlers=SUBTEMPLATE_HANDLERS, global_versions=versions
+    )
     # Cleanup
     cleanup(context, output_dir)
-    msg = """
-        [bold blue]{{ cookiecutter.title }}[/bold blue]
-
-        Now, code it, create a git repository, push to your organization.
-
-        Sorry for the convenience,
-        The Plone Community.
-    """
-    console.panel(
-        title="New project was generated",
-        subtitle="",
-        msg=msg,
-        url="https://plone.org/",
-    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+/*
+ * Public UI styles of {{ cookiecutter.__npm_package_name }}.
+ *
+ * The styles loader of @plone/registry imports this file in the Public UI
+ * only. Use it for the page frame, such as the header, the footer and the
+ * layout, and for the add-on's own Public UI components. Style blocks in
+ * `content.css` and set token values in `tokens.css`, so they apply in the
+ * editor too.
+ *
+ * Rules:
+ * - The loader imports this file without a layer, so declare one: put your
+ *   rules in `@layer custom`, which wins over the framework's page frame in
+ *   `plone-layout`, whatever its specificity.
+ * - To use Tailwind CSS, add `tailwindcss` to the add-on's dependencies and
+ *   import the Tailwind entry of @plone/theming once:
+ *   @import '@plone/theming/styles/tailwind.css';
+ *
+ * See README.md in this folder for the documentation.
+ *
+ * Example:
+ *
+ * @layer custom {
+ *   :where(#footer) {
+ *     border-top: 4px solid var(--brand);
+ *   }
+ * }
+ */

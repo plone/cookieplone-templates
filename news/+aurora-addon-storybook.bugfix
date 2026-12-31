@@ -1,0 +1,1 @@
+Remove the Storybook setup of the Plone Aurora add-on template, a Volto setup that didn't work: the Storybook workflow, `.storybook/`, and the `storybook-start` and `storybook-build` targets. @sneridagh

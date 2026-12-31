@@ -1,0 +1,1 @@
+The Plone Aurora templates take their versions from the pnpm catalog of `@plone/aurora`: `pnpm-workspace.yaml` has `@plone/aurora` in its `configDependencies`, and `.pnpmfile.cjs` loads its catalog, instead of a catalog of their own. To upgrade Plone Aurora, run `pnpm add --config @plone/aurora@<version>`. @sneridagh

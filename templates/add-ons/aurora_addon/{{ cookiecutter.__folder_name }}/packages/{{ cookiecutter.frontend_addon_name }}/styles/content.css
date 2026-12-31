@@ -1,0 +1,31 @@
+/*
+ * Block content styles of {{ cookiecutter.__npm_package_name }}.
+ *
+ * The styles loader of @plone/registry imports this file in both the Public
+ * UI and the CMSUI editor, inside the `plone-content` cascade layer, after
+ * the content styles of the framework packages. Blocks then look the same to
+ * editors and visitors.
+ *
+ * Rules:
+ * - Wrap every selector in `:where()`, so it has zero specificity and a
+ *   theme can override it.
+ * - Use the block anatomy classnames, such as `.block`, `.block-<type>`,
+ *   `.category-<category>` and `.slate-<type>`. No CSS Modules and no
+ *   Tailwind utilities.
+ * - Don't target `:root`, `html`, `body` or bare elements such as `h1`.
+ * - Set every property your rules rely on, such as margins or list styles:
+ *   the reset under the content depends on the theme.
+ * - Blocks set no outer margins or padding: @plone/layout spaces the stack
+ *   of blocks.
+ * - Read values from tokens, and set the token values in `tokens.css`.
+ * - Don't declare a `@layer`: the loader puts the whole file in
+ *   `plone-content`.
+ *
+ * See README.md in this folder for the documentation.
+ *
+ * Example:
+ *
+ * :where(.content-area .block-my-block__title) {
+ *   color: var(--brand);
+ * }
+ */
