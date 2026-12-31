@@ -28,8 +28,9 @@ ifeq (,$(strip $(REPOSITORY_SETTINGS)))
   $(error Unable to read repository settings in $(CURDIR))
 endif
 REPOSITORY_SETTINGS_ENV := REPOSITORY_SETTINGS='$(subst ','"'"',$(REPOSITORY_SETTINGS))'
+settings = $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).$(1)")
 
-IMAGE_NAME_PREFIX := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).container_images_prefix")
+IMAGE_NAME_PREFIX := $(call settings,container_images_prefix)
 IMAGE_NAME_SEPARATOR := {{ cookiecutter.__container_registry_prefix_separator }}
 IMAGE_NAME_PREFIX_WITH_SEPARATOR := $(IMAGE_NAME_PREFIX)$(IMAGE_NAME_SEPARATOR)
 
@@ -38,8 +39,8 @@ IMAGE_NAME=$(IMAGE_NAME_PREFIX_WITH_SEPARATOR)backend:$(IMAGE_TAG)
 
 PLONE_SITE_ID=Plone
 BACKEND_FOLDER=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
-EXAMPLE_CONTENT_FOLDER := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).backend.code_path")/setuphandlers/examplecontent
-PACKAGE_NAME := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).backend.name")
+EXAMPLE_CONTENT_FOLDER := $(call settings,backend.code_path)/setuphandlers/examplecontent
+PACKAGE_NAME := $(call settings,backend.name)
 
 VENV_FOLDER=$(BACKEND_FOLDER)/.venv
 export VIRTUAL_ENV=$(VENV_FOLDER)
@@ -49,7 +50,7 @@ BIN_FOLDER=$(VENV_FOLDER)/bin
 export PYTHONWARNINGS := ignore
 export DOCKER_BUILDKIT := 1
 export PYTHON_VERSION := {{ cookiecutter.__supported_versions_python[0] }}
-export PLONE_VERSION := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).backend.base_package_version")
+export PLONE_VERSION := $(call settings,backend.base_package_version)
 
 ifdef CI
 UV_VENV_ARGS :=

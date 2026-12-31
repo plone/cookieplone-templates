@@ -30,8 +30,7 @@ def test_image_prefix_registry(
     # Check Makefile in backend (from sub/project_settings)
     backend_makefile = result.project_path / "backend" / "Makefile"
     assert (
-        "IMAGE_NAME_PREFIX := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "
-        '"JSON.parse(process.env.REPOSITORY_SETTINGS).container_images_prefix")'
+        "IMAGE_NAME_PREFIX := $(call settings,container_images_prefix)"
         in backend_makefile.read_text()
     )
     # Ensure no redundant dash

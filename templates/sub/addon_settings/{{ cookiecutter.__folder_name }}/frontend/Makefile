@@ -24,12 +24,13 @@ ifeq (,$(strip $(REPOSITORY_SETTINGS)))
   $(error Unable to read repository settings in $(CURDIR))
 endif
 REPOSITORY_SETTINGS_ENV := REPOSITORY_SETTINGS='$(subst ','"'"',$(REPOSITORY_SETTINGS))'
+settings = $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).$(1)")
 
 DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}
 DOCKER_IMAGE_ACCEPTANCE=plone/server-acceptance:${PLONE_VERSION}
 
-ADDON_NAME := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).frontend.name")
-IMAGE_NAME_PREFIX := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).container_images_prefix")
+ADDON_NAME := $(call settings,frontend.name)
+IMAGE_NAME_PREFIX := $(call settings,container_images_prefix)
 IMAGE_NAME_SEPARATOR := {{ cookiecutter.__container_registry_prefix_separator }}
 IMAGE_NAME_PREFIX_WITH_SEPARATOR := $(IMAGE_NAME_PREFIX)$(IMAGE_NAME_SEPARATOR)
 
@@ -37,8 +38,8 @@ IMAGE_TAG=latest
 IMAGE_NAME=$(IMAGE_NAME_PREFIX_WITH_SEPARATOR)frontend:$(IMAGE_TAG)
 
 # Environment variables to be exported
-export VOLTO_VERSION := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).frontend.volto_version")
-export PLONE_VERSION := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).backend.base_package_version")
+export VOLTO_VERSION := $(call settings,frontend.volto_version)
+export PLONE_VERSION := $(call settings,backend.base_package_version)
 
 
 .PHONY: help

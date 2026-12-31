@@ -16,14 +16,15 @@ ifeq (,$(strip $(REPOSITORY_SETTINGS)))
   $(error Unable to read repository settings in $(CURDIR))
 endif
 REPOSITORY_SETTINGS_ENV := REPOSITORY_SETTINGS='$(subst ','"'"',$(REPOSITORY_SETTINGS))'
+settings = $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).$(1)")
 
-PROJECT_NAME := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).name")
+PROJECT_NAME := $(call settings,name)
 STACK_NAME={{ cookiecutter.__devops_stack_name }}
 
 {%- if cookiecutter.feature_headless %}
-VOLTO_VERSION := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).frontend.volto_version")
+VOLTO_VERSION := $(call settings,frontend.volto_version)
 {%- endif %}
-PLONE_VERSION := $(shell $(REPOSITORY_SETTINGS_ENV) node -p "JSON.parse(process.env.REPOSITORY_SETTINGS).backend.base_package_version")
+PLONE_VERSION := $(call settings,backend.base_package_version)
 
 
 # We like colors

@@ -1,1 +1,1 @@
-Avoid dependency on jq in Makefiles and report empty repository settings immediately. @davisagli
+Avoid dependency on jq in Makefiles using a shared settings helper, and report empty repository settings immediately. @davisagli

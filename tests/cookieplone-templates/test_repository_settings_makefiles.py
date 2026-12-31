@@ -36,6 +36,14 @@ def test_repository_settings_makefile(templates_folder, tmp_path, makefile, scen
         },
         versions={"cookiecutter_zope_instance": "3.1.0"},
     )
+    rendered += (
+        "\n.PHONY: test-settings\n"
+        "test-settings:\n"
+        '\t@printf "%s\\n" "$(call settings,name)" '
+        '"$(call settings,frontend.name)" '
+        '"$(call settings,backend.python_version)" '
+        '"$(call settings,container_images_prefix)"\n'
+    )
     (tmp_path / "Makefile").write_text(rendered)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -73,7 +81,7 @@ def test_repository_settings_makefile(templates_folder, tmp_path, makefile, scen
     if make is None:
         pytest.fail("make executable not found")
     result = subprocess.run(  # noqa: S603
-        [make, "--no-print-directory", "debug-settings"],
+        [make, "--no-print-directory", "debug-settings", "test-settings"],
         cwd=tmp_path,
         env=env,
         capture_output=True,
@@ -83,6 +91,7 @@ def test_repository_settings_makefile(templates_folder, tmp_path, makefile, scen
     if scenario == "valid":
         assert result.returncode == 0, result.stderr
         assert "6.1.0" in result.stdout
+        assert "example\naddon\n3.12\nregistry/o'reilly\n" in result.stdout
         if "addon_settings" in makefile or "project_settings" in makefile:
             assert "registry/o'reilly-frontend" in result.stdout or (
                 "registry/o'reilly-backend" in result.stdout
