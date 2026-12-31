@@ -64,6 +64,7 @@ PKG_SRC_FEATURE_HEADLESS = [
 
 GITIGNORE_ENTRIES = [
     "/.mxdev_cache/",
+    "uv.lock",
 ]
 
 
