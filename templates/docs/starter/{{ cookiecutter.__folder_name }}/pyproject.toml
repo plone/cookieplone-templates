@@ -31,8 +31,7 @@ classifiers = [
 [dependency-groups]
 dev = [
     "graphviz",
-    "linkify-it-py",
-    "myst-parser",
+    "myst-parser[linkify]",
     "plone-sphinx-theme>=1.4.1",  # Use the latest stable version or a minimum
     "setuptools",  # required by sphinxcontrib.httpexample, remove when it migrates to importlib. See https://github.com/collective/sphinxcontrib-httpexample/issues/106
     "sphinx-autobuild",
