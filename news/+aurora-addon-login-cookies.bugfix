@@ -1,0 +1,1 @@
+Fix the `login()` acceptance helper of the Plone Aurora add-on template for the releases that rename the `auth_seven` cookie: it sets the cookies that the installed Plone Aurora gives, whatever their names are. @sneridagh
