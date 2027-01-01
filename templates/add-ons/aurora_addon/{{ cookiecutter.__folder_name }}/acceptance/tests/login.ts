@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { cookie } from '@plone/react-router';
+import { setAuthOnResponse } from '@plone/react-router';
 
 export type LoginOptions = {
   apiURL?: string;
@@ -40,11 +40,13 @@ function normalizeSameSite(value: string): 'Lax' | 'Strict' | 'None' {
 }
 
 /**
- * Logs in by POSTing to `${apiURL}/@login` and setting the signed `auth_seven`
- * cookie of Plone Aurora in the current browser context.
+ * Logs in by POSTing to `${apiURL}/@login` and setting the signed cookies of
+ * Plone Aurora in the current browser context.
  *
- * `cookie.serialize()` signs the token with `process.env.COOKIE_SECRET`, as
- * the app does: both must use the same secret.
+ * `setAuthOnResponse()` gives the cookies that the app sets after a login,
+ * whatever their names and number are in the installed version. It signs them
+ * with `process.env.COOKIE_SECRET`, as the app does: both must use the same
+ * secret.
  */
 export async function login(page: Page, options: LoginOptions = {}) {
   const { apiURL, username, password, frontendURL } = getDefaults(options);
@@ -65,25 +67,22 @@ export async function login(page: Page, options: LoginOptions = {}) {
     throw new Error('Login failed: response did not include body.token');
   }
 
-  // Sign the token exactly like the server does, so it passes cookie.parse.
-  const serialized = await cookie.serialize(body.token);
-  const match = serialized.match(/^auth_seven=([^;]+);?/);
-  if (!match) {
-    throw new Error('Failed to serialize auth cookie');
-  }
-
-  await page.context().addCookies([
-    {
-      name: 'auth_seven',
-      value: match[1],
-      url: frontendURL,
-      httpOnly: /; ?HttpOnly/i.test(serialized),
-      secure: /; ?Secure/i.test(serialized),
-      sameSite: normalizeSameSite(
-        /; ?SameSite=([^;]+)/i.exec(serialized)?.[1] || 'lax',
-      ),
-    },
-  ]);
+  const { headers } = await setAuthOnResponse(new Response(), body.token);
+  await page.context().addCookies(
+    headers.getSetCookie().map((header) => {
+      const [, name, value] = header.match(/^([^=]+)=([^;]*)/)!;
+      return {
+        name,
+        value,
+        url: frontendURL,
+        httpOnly: /; ?HttpOnly/i.test(header),
+        secure: /; ?Secure/i.test(header),
+        sameSite: normalizeSameSite(
+          /; ?SameSite=([^;]+)/i.exec(header)?.[1] || 'lax',
+        ),
+      };
+    }),
+  );
 
   return { token: body.token };
 }
