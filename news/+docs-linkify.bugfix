@@ -1,0 +1,1 @@
+The `docs/starter` template now installs `myst-parser[linkify]` instead of a bare `linkify-it-py`, so that the documentation builds with a `linkify-it-py` version that `markdown-it-py` supports: version 3 breaks the build. @sneridagh
