@@ -136,13 +136,6 @@
                 "validator": "",
                 "format": "computed"
             },
-            "__version_pnpm": {
-                "type": "string",
-                "title": "__version_pnpm",
-                "default": "{{ '12.30.1' if cookiecutter.volto_version >= '19' else '9.15.9' }}",
-                "validator": "",
-                "format": "computed"
-            },
             "__node_version": {
                 "type": "string",
                 "title": "__node_version",
@@ -198,7 +191,9 @@
         "extensions": [
             "cookieplone.filters.use_prerelease_versions",
             "cookieplone.filters.node_version_for_volto",
-            "cookieplone.filters.latest_volto"
+            "cookieplone.filters.latest_volto",
+            "pnpm_version_for_volto.volto_uses_pnpm_plugin",
+            "pnpm_version_for_volto.pnpm_version_for_volto"
         ],
         "no_render": [
             "packages/{{ cookiecutter.frontend_addon_name }}/news/.changelog_template.jinja"

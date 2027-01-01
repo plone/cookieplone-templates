@@ -80,3 +80,30 @@ def test_frontend_dockerfile_prunes_dev_dependencies(cutter_result):
     content = path.read_text()
     assert "pnpm prune --prod" in content
     assert "CI=1 pnpm install --prod" not in content
+
+
+def test_frontend_dockerfile_installs_pnpm_of_package_json_issue491(cutter_result):
+    """Test frontend/Dockerfile caches the pnpm of the frontend's package.json (#491).
+
+    The version is not repeated in the Dockerfile, so it is always the one of the
+    ``packageManager`` that runs the add-on in the image.
+    """
+    content = (cutter_result.project_path / "frontend/Dockerfile").read_text()
+    assert "CI=1 corepack install" in content
+    assert "corepack prepare" not in content
+
+
+@pytest.mark.parametrize(
+    "volto_version,plugin",
+    [("19.8.0", False), ("19.9.0", True), ("19.10.0", True)],
+)
+def test_frontend_makefile_uses_plugin_at_volto_19_9(
+    cookies, template_path, context, volto_version, plugin
+):
+    result = cookies.bake(
+        extra_context={**context, "volto_version": volto_version},
+        template=template_path,
+    )
+    assert result.exception is None
+    content = (result.project_path / "frontend/Makefile").read_text()
+    assert ("pnpm add --config" in content) is plugin

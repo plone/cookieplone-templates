@@ -1,5 +1,6 @@
 """Post generation hook."""
 
+import json
 from collections import OrderedDict
 from pathlib import Path
 
@@ -40,9 +41,19 @@ SUBTEMPLATE_HANDLERS = {
 }
 
 
-def cleanup(context, output_dir):
+def cleanup(output_dir: Path) -> None:
     """Remove references to volto-addon."""
     project_files_folder = output_dir / LOCAL_FILES_FOLDER_NAME
+
+    # Keep the pnpm settings already resolved for this Volto tag by the add-on.
+    addon = json.loads((output_dir / "package.json").read_text())
+    package_path = project_files_folder / "package.json"
+    package = json.loads(package_path.read_text())
+    if "pnpm" in addon:
+        package["pnpm"] = addon["pnpm"]
+    package["packageManager"] = addon["packageManager"]
+    package_path.write_text(json.dumps(package, indent=2, ensure_ascii=False) + "\n")
+
     project_files: list[Path] = list(project_files_folder.glob("*"))
     filenames = [path.name for path in project_files]
     # Remove old files
@@ -61,8 +72,7 @@ def main():
     run_subtemplates(
         context, output_dir, handlers=SUBTEMPLATE_HANDLERS, global_versions=versions
     )
-    # Cleanup
-    cleanup(context, output_dir)
+    cleanup(output_dir)
 
 
 if __name__ == "__main__":

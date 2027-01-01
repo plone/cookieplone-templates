@@ -255,13 +255,6 @@
                 "validator": "",
                 "format": "computed"
             },
-            "__version_pnpm": {
-                "type": "string",
-                "title": "__version_pnpm",
-                "default": "{{ '12.30.1' if cookiecutter.volto_version >= '19' else '9.15.9' }}",
-                "validator": "",
-                "format": "computed"
-            },
             "__test_framework": {
                 "type": "string",
                 "title": "__test_framework",
@@ -319,7 +312,8 @@
             "cookieplone.filters.package_path",
             "cookieplone.filters.as_major_minor",
             "cookieplone.filters.latest_volto",
-            "cookieplone.filters.latest_plone"
+            "cookieplone.filters.latest_plone",
+            "volto_pnpm_plugin.volto_uses_pnpm_plugin"
         ],
         "no_render": []
     }
