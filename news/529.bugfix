@@ -1,0 +1,1 @@
+Prevent `make release` from creating `uv.lock` in generated backend add-ons and ignore the lockfile if it is created separately. @wesleybl

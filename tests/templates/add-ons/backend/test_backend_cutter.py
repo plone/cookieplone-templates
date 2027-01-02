@@ -1,5 +1,7 @@
 """Test cookiecutter generation with all features enabled."""
 
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -114,3 +116,42 @@ def test_gitignore_entries(cutter_result, gitignore_entry: str):
     assert gitignore_path.is_file()
     content = gitignore_path.read_text()
     assert gitignore_entry in content
+
+
+def test_release_does_not_create_uv_lock_issue529(cutter_result, tmp_path):
+    """Run the release target and verify it does not create uv.lock."""
+    project_path = cutter_result.project_path
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    fake_uv = fake_bin / "uv"
+    fake_uv.write_text(
+        '#!/bin/sh\ncase "$1" in\n'
+        '  run) touch uv.lock ;;\n'
+        '  pip) ;;\n'
+        '  *) exit 1 ;;\n'
+        "esac\n"
+    )
+    fake_uv.chmod(0o755)
+
+    bin_folder = project_path / ".venv" / "bin"
+    bin_folder.mkdir(parents=True)
+    release_marker = tmp_path / "fullrelease-ran"
+    fullrelease = bin_folder / "fullrelease"
+    fullrelease.write_text('#!/bin/sh\ntouch "$FULLRELEASE_MARKER"\n')
+    fullrelease.chmod(0o755)
+
+    env = os.environ.copy()
+    env["PATH"] = f"{fake_bin}{os.pathsep}{env['PATH']}"
+    env["FULLRELEASE_MARKER"] = str(release_marker)
+    env["TERM"] = "xterm"
+    subprocess.run(
+        ["make", "release"],
+        cwd=project_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert release_marker.exists()
+    assert not (project_path / "uv.lock").exists()
