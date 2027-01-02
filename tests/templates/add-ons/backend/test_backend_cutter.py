@@ -1,8 +1,55 @@
 """Test cookiecutter generation with all features enabled."""
 
 from pathlib import Path
+from shutil import which
+from subprocess import run
 
 import pytest
+
+
+def _run_make(project_path: Path, *args: str, check: bool = True):
+    make = which("make")
+    if make is None:
+        pytest.fail("make executable is required")
+    return run([make, *args], cwd=project_path, check=check)  # noqa: S603
+
+
+def test_requirements_generation_does_not_rewrite_pyproject_issue_539(cutter_result):
+    """Generating requirements must not modify the manifest."""
+    project_path = cutter_result.project_path
+    pyproject_path = project_path / "pyproject.toml"
+    original_pyproject = pyproject_path.read_bytes()
+
+    _run_make(project_path, "requirements-mxdev.txt", "PLONE_VERSION=6.2.4")
+
+    assert pyproject_path.read_bytes() == original_pyproject
+
+
+def test_requirements_target_is_up_to_date_after_generation_issue_539(cutter_result):
+    """Generating requirements must leave the target up to date."""
+    project_path = cutter_result.project_path
+    _run_make(project_path, "requirements-mxdev.txt", "PLONE_VERSION=6.2.4")
+    result = _run_make(
+        project_path,
+        "-q",
+        "requirements-mxdev.txt",
+        "PLONE_VERSION=6.2.4",
+        check=False,
+    )
+
+    assert result.returncode == 0
+
+
+def test_generated_requirements_keep_plone_constraints_issue_539(cutter_result):
+    """Generated requirements must apply Plone constraints from the constraints file."""
+    project_path = cutter_result.project_path
+    _run_make(project_path, "requirements-mxdev.txt", "PLONE_VERSION=6.2.4")
+
+    requirements = (project_path / "requirements-mxdev.txt").read_text()
+    constraints = (project_path / "constraints-mxdev.txt").read_text()
+
+    assert "-c constraints-mxdev.txt" in requirements
+    assert "Products.CMFPlone==6.2.4" in constraints
 
 
 def test_creation(cookies, template_path, context: dict):
